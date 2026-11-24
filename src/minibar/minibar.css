@@ -1,0 +1,237 @@
+/* Stilurile modulului minibar. Toate clasele au prefixul mb- și culorile stau pe .mb-root, ca să nu se
+   amestece cu stilurile site-ului (Tailwind, shadcn). Culorile și fonturile sunt cele de pe epicboutique.ro;
+   fonturile Fraunces și Inter le încarcă deja site-ul. */
+
+.mb-root {
+  --mb-bg: oklch(14% 0.008 60);
+  --mb-fg: oklch(93% 0.025 80);
+  --mb-card: oklch(18% 0.01 60);
+  --mb-muted: oklch(22% 0.01 60);
+  --mb-muted-fg: oklch(68% 0.02 80);
+  --mb-cream: oklch(92% 0.04 80);
+  --mb-gold: oklch(78% 0.11 70);
+  --mb-gold-soft: oklch(85% 0.08 75);
+  --mb-burgundy: oklch(35% 0.12 20);
+  --mb-danger: oklch(60% 0.2 25);
+  --mb-line: oklch(92% 0.04 80 / 0.12);
+  --mb-serif: Fraunces, 'Playfair Display', Georgia, serif;
+  --mb-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 80% 40% at 20% 0%, oklch(78% 0.11 70 / 0.1), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, oklch(35% 0.12 20 / 0.14), transparent 60%),
+    var(--mb-bg);
+  color: var(--mb-fg);
+  font-family: var(--mb-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.mb-root *, .mb-root *::before, .mb-root *::after { box-sizing: border-box; }
+.mb-root :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; }
+.mb-root :where(button, input, select) { font: inherit; color: inherit; }
+.mb-root a { color: inherit; }
+
+/* ---------- Pagini ---------- */
+.mb-page { margin: 0 auto; max-width: 32rem; padding: 24px 16px 128px; }
+.mb-page--doc { max-width: 42rem; padding-bottom: 48px; }
+.mb-page--wide { max-width: 64rem; padding-bottom: 64px; }
+.mb-center { text-align: center; }
+.mb-stack > * + * { margin-top: 16px; }
+.mb-stack-lg > * + * { margin-top: 28px; }
+.mb-row { display: flex; align-items: center; gap: 12px; }
+.mb-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- Text ---------- */
+.mb-root :where(h1, h2, h3) { font-family: var(--mb-serif); font-weight: 500; color: var(--mb-cream); text-wrap: balance; }
+.mb-h1 { font-size: 28px; line-height: 1.2; }
+.mb-h1--xl { font-size: 30px; }
+.mb-h2 { font-size: 20px; line-height: 1.3; }
+.mb-h3 { font-size: 15px; line-height: 1.35; }
+.mb-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mb-gold); }
+.mb-lead { font-size: 14px; line-height: 1.6; color: var(--mb-muted-fg); }
+.mb-muted { color: var(--mb-muted-fg); }
+.mb-small { font-size: 12px; line-height: 1.5; color: var(--mb-muted-fg); }
+.mb-gold { color: var(--mb-gold); }
+.mb-num { font-variant-numeric: tabular-nums; }
+.mb-strong { font-weight: 600; }
+.mb-link { color: var(--mb-gold); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Logo ---------- */
+.mb-logo { display: block; height: 56px; width: auto; margin: 0 auto; }
+.mb-logo--sm { height: 40px; margin: 0; }
+
+/* ---------- Butoane ---------- */
+.mb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+  font-size: 14px; transition: opacity 0.15s, border-color 0.15s;
+}
+.mb-btn:disabled { cursor: not-allowed; opacity: 0.4; }
+.mb-btn--gold {
+  padding: 12px 20px; font-weight: 600; color: var(--mb-bg);
+  background: linear-gradient(135deg, oklch(85% 0.1 78), oklch(72% 0.13 65));
+}
+.mb-btn--ghost { padding: 8px 16px; background: transparent; border: 1px solid var(--mb-line); color: var(--mb-fg); }
+.mb-btn--ghost:hover:not(:disabled) { border-color: oklch(78% 0.11 70 / 0.6); }
+.mb-btn--sm { padding: 6px 12px; font-size: 12px; }
+.mb-btn--block { width: 100%; }
+.mb-btn--text { background: none; border: 0; padding: 4px; color: var(--mb-muted-fg); cursor: pointer; }
+.mb-btn--text:hover { color: var(--mb-gold); }
+.mb-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.mb-icon--lg { width: 20px; height: 20px; }
+
+.mb-round {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 999px; background: transparent; cursor: pointer;
+  border: 1px solid var(--mb-line); color: var(--mb-fg);
+}
+.mb-round--gold { border-color: oklch(78% 0.11 70 / 0.6); color: var(--mb-gold); }
+.mb-round--sm { width: 32px; height: 32px; }
+.mb-round:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ---------- Formular ---------- */
+.mb-label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mb-muted-fg); }
+.mb-field {
+  width: 100%; padding: 12px 14px; border-radius: 12px; font-size: 16px;
+  background: var(--mb-muted); border: 1px solid var(--mb-line); color: var(--mb-fg); color-scheme: dark;
+}
+.mb-field:focus { outline: none; border-color: oklch(78% 0.11 70 / 0.7); }
+.mb-field--sm { padding: 8px 12px; }
+.mb-check { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
+.mb-check input { margin-top: 2px; width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--mb-gold); }
+.mb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ---------- Carduri și mesaje ---------- */
+.mb-card { border-radius: 16px; border: 1px solid var(--mb-line); background: var(--mb-card); }
+.mb-card--pad { padding: 16px; }
+.mb-note { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: 14px; }
+.mb-note--gold { border: 1px solid oklch(78% 0.11 70 / 0.5); background: oklch(78% 0.11 70 / 0.1); color: var(--mb-gold-soft); }
+.mb-note--gold strong { color: var(--mb-gold); }
+.mb-note--plain { border: 1px solid var(--mb-line); background: var(--mb-card); }
+.mb-note--error { border: 1px solid oklch(60% 0.2 25 / 0.6); background: oklch(60% 0.2 25 / 0.1); }
+.mb-note .mb-icon { margin-top: 2px; width: 20px; height: 20px; color: var(--mb-gold); }
+.mb-note--error .mb-icon { color: var(--mb-danger); }
+.mb-tag { display: inline-block; margin-left: 6px; padding: 1px 4px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: 1px; background: oklch(78% 0.11 70 / 0.15); color: var(--mb-gold); }
+
+/* ---------- Produse ---------- */
+.mb-category + .mb-category { margin-top: 36px; }
+.mb-category h2 { margin-bottom: 12px; }
+.mb-products { list-style: none; padding: 0; display: grid; gap: 10px; }
+.mb-product { display: flex; gap: 12px; padding: 12px; }
+.mb-product--out { opacity: 0.5; }
+.mb-thumb {
+  width: 72px; height: 72px; flex-shrink: 0; border-radius: 12px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; color: var(--mb-gold-soft);
+  background: linear-gradient(135deg, oklch(78% 0.11 70 / 0.25), var(--mb-muted), oklch(35% 0.12 20 / 0.4));
+}
+.mb-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mb-thumb svg { width: 28px; height: 28px; }
+.mb-product-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.mb-product-desc { margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--mb-muted-fg); }
+.mb-price { font-size: 14px; font-weight: 600; color: var(--mb-gold); font-variant-numeric: tabular-nums; }
+.mb-qty { display: flex; align-items: center; gap: 4px; }
+.mb-qty-value { width: 28px; text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mb-soldout { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mb-muted-fg); }
+
+/* ---------- Coșul fix ---------- */
+.mb-cartbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  border-top: 1px solid var(--mb-line); background: oklch(18% 0.01 60 / 0.95); backdrop-filter: blur(8px);
+}
+.mb-cartbar-inner {
+  margin: 0 auto; max-width: 32rem; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+}
+.mb-cart-total { font-size: 18px; font-weight: 600; color: var(--mb-cream); font-variant-numeric: tabular-nums; }
+
+/* ---------- Liste de sumar ---------- */
+.mb-lines { list-style: none; padding: 0; }
+.mb-lines li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 14px; }
+.mb-lines li + li { border-top: 1px solid var(--mb-line); }
+.mb-lines .mb-total { font-size: 16px; font-weight: 600; }
+.mb-dl { display: grid; grid-template-columns: 1fr auto; gap: 12px 8px; padding: 16px; font-size: 14px; border-bottom: 1px solid var(--mb-line); }
+.mb-dl dt { color: var(--mb-muted-fg); }
+.mb-dl dd { text-align: right; }
+
+/* ---------- Confirmare / stări ---------- */
+.mb-badge-circle {
+  margin: 0 auto; width: 64px; height: 64px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid oklch(78% 0.11 70 / 0.6); background: oklch(78% 0.11 70 / 0.1); color: var(--mb-gold);
+}
+.mb-badge-circle svg { width: 32px; height: 32px; }
+.mb-state-icon { margin: 0 auto; width: 44px; height: 44px; }
+.mb-state-icon--error { color: var(--mb-danger); }
+.mb-spin { animation: mb-spin 1s linear infinite; color: var(--mb-gold); }
+@keyframes mb-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Subsol legal ---------- */
+.mb-footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--mb-line); font-size: 12px; line-height: 1.6; color: var(--mb-muted-fg); }
+.mb-footer > * + * { margin-top: 18px; }
+.mb-footer-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.mb-footer-links a { text-decoration: underline; text-decoration-color: var(--mb-line); text-underline-offset: 4px; }
+.mb-footer-links a:hover { color: var(--mb-gold); }
+.mb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mb-chip { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--mb-line); text-decoration: none; }
+.mb-chip--strong { font-weight: 600; color: var(--mb-fg); }
+.mb-footer address { font-style: normal; }
+
+/* ---------- Pagini legale ---------- */
+.mb-doc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.mb-back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--mb-muted-fg); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.mb-back:hover { color: var(--mb-gold); }
+.mb-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--mb-line); margin-bottom: 24px; scrollbar-width: none; }
+.mb-tab { margin-bottom: -1px; padding: 8px 12px; white-space: nowrap; font-size: 14px; text-decoration: none; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--mb-muted-fg); cursor: pointer; }
+.mb-tab[aria-current='page'] { border-bottom-color: var(--mb-gold); color: var(--mb-gold); }
+.mb-legal { font-size: 15px; line-height: 1.7; }
+.mb-legal h2 { margin: 1.8em 0 0.5em; font-size: 20px; }
+.mb-legal h2:first-child { margin-top: 0; }
+.mb-legal p, .mb-legal ul, .mb-legal ol, .mb-legal dl { margin: 0 0 0.9em; }
+.mb-legal ul, .mb-legal ol { padding-left: 1.3em; }
+.mb-legal li { margin-bottom: 0.3em; }
+.mb-legal a { color: var(--mb-gold); text-decoration: underline; text-underline-offset: 3px; }
+.mb-legal dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4em 1.2em; }
+.mb-legal dt { color: var(--mb-muted-fg); }
+.mb-mock-note { color: var(--mb-gold-soft); font-style: italic; }
+
+/* ---------- Admin ---------- */
+.mb-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.mb-table-wrap { overflow-x: auto; }
+.mb-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.mb-table th { padding: 12px 16px; font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mb-muted-fg); border-bottom: 1px solid var(--mb-line); }
+.mb-table td { padding: 12px 16px; vertical-align: top; border-top: 1px solid var(--mb-line); }
+.mb-table tr:first-child td { border-top: 0; }
+.mb-table .mb-right { text-align: right; }
+.mb-table .mb-nowrap { white-space: nowrap; }
+.mb-table .mb-dim { color: var(--mb-muted-fg); }
+.mb-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--mb-muted); }
+.mb-badge--platita { background: oklch(78% 0.11 70 / 0.15); color: var(--mb-gold); }
+.mb-badge--esuata { background: oklch(60% 0.2 25 / 0.15); color: var(--mb-danger); }
+.mb-count { margin-left: 8px; padding: 2px 6px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; background: var(--mb-danger); }
+.mb-low { color: var(--mb-danger); }
+.mb-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 900px) { .mb-stats { grid-template-columns: repeat(4, 1fr); } }
+.mb-stat { padding: 16px; }
+.mb-stat dt { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mb-muted-fg); }
+.mb-stat dd { margin-top: 6px; font-size: 20px; font-weight: 600; color: var(--mb-cream); font-variant-numeric: tabular-nums; }
+.mb-stat--gold dd { color: var(--mb-gold); }
+.mb-segment { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--mb-line); }
+.mb-segment button { padding: 6px 16px; border: 0; border-radius: 999px; background: none; color: var(--mb-muted-fg); cursor: pointer; font-size: 14px; }
+.mb-segment button[aria-pressed='true'] { background: var(--mb-gold); color: var(--mb-bg); font-weight: 600; }
+.mb-form-grid { display: grid; gap: 16px; }
+@media (min-width: 640px) { .mb-form-grid { grid-template-columns: 1fr 1fr; } .mb-span-2 { grid-column: span 2; } }
+
+/* ---------- Afișul QR (se printează pe alb) ---------- */
+.mb-poster { border-radius: 24px; background: #fff; color: #1a1613; padding: 40px 32px; text-align: center; }
+.mb-poster .mb-logo { filter: invert(1); height: 64px; }
+.mb-poster-eyebrow { margin-top: 24px; font-size: 11px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: #8a6a2f; }
+.mb-poster-title { margin-top: 8px; font-family: var(--mb-serif); font-size: 30px; font-weight: 500; line-height: 1.2; }
+.mb-poster-qr { margin: 28px auto 0; width: fit-content; padding: 16px; border-radius: 16px; border: 1px solid rgba(26, 22, 19, 0.15); }
+.mb-poster ol { margin: 28px auto 0; max-width: 260px; padding: 0; list-style: none; text-align: left; font-size: 14px; }
+.mb-poster ol li + li { margin-top: 6px; }
+.mb-poster-url { margin-top: 24px; font-size: 12px; color: rgba(26, 22, 19, 0.6); word-break: break-all; }
+@media print {
+  .mb-root { background: #fff !important; }
+  .mb-no-print { display: none !important; }
+}

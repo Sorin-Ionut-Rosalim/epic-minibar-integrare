@@ -1,0 +1,12 @@
+# Se adaugă la sfârșitul fișierului supabase/config.toml al site-ului.
+#
+# verify_jwt = false: funcțiile le apelează oaspeți fără cont (browserul) și NETOPIA (notificarea).
+# Fiecare își face singură verificările: originea permisă, cheia comenzii, semnătura NETOPIA.
+[functions.minibar-creare-plata]
+verify_jwt = false
+
+[functions.minibar-stare-comanda]
+verify_jwt = false
+
+[functions.minibar-notificare-netopia]
+verify_jwt = false

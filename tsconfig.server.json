@@ -1,0 +1,17 @@
+{
+  // Funcțiile Supabase (Deno), testele și simulatorul. dev/tests/deno-shim.d.ts descrie puținul din Deno folosit.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["supabase/functions", "dev/tests", "dev/simulator.ts"]
+}
