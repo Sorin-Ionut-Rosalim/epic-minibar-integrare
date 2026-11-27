@@ -8,5 +8,7 @@ export default defineConfig({
   root: 'dev/app',
   envDir: fileURLToPath(new URL('.', import.meta.url)), // .env.development din rădăcina repo-ului
   plugins: [react()],
-  server: { port: 5186, strictPort: true },
+  // allowedHosts: aplicația de test se poate deschide și de pe telefon, prin Tailscale Serve (*.ts.net, doar în
+  // rețeaua Tailscale). Vite refuză altfel orice adresă în afară de localhost.
+  server: { port: 5186, strictPort: true, allowedHosts: ['.ts.net'] },
 });
