@@ -83,7 +83,7 @@ export default function PaymentReturnPage() {
                   sună-ne la {phoneLink}.
                 </p>
                 <p className="mb-lead">
-                  Dacă ai renunțat la plată, nu ți s-a luat niciun ban; comanda se anulează automat în cel mult 15
+                  Dacă ai renunțat la plată, nu ți s-a luat niciun ban; comanda se anulează automat în cel mult 10
                   minute.
                 </p>
                 <a className="mb-btn mb-btn--ghost" href={PATHS.home}>

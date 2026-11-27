@@ -72,8 +72,9 @@ export default function ReportTab({ orders, settings, onChanged }: Props) {
       </div>
 
       <dl className="mb-stats">
-        <Stat label="Vânzări" value={formatLei(report.salesBani)} gold />
+        <Stat label="Vânzări (cu TVA)" value={formatLei(report.salesBani)} gold />
         <Stat label="Comenzi plătite" value={String(report.orderCount)} />
+        <Stat label="TVA colectat" value={formatLei(report.vatBani)} />
         <Stat label="Comision estimat" value={formatLei(report.feeBani)} />
         <Stat label="Rămâne (estimat)" value={formatLei(report.netBani)} />
       </dl>
@@ -113,6 +114,7 @@ export default function ReportTab({ orders, settings, onChanged }: Props) {
         )}
       </div>
 
+      <VatSettings key={String(settings.vatPayer)} settings={settings} onChanged={onChanged} />
       <FeeSettings key={`${settings.feePercent}-${settings.feeFixedBani}`} settings={settings} onChanged={onChanged} />
     </section>
   );
@@ -123,6 +125,52 @@ function Stat({ label, value, gold }: { label: string; value: string; gold?: boo
     <div className={`mb-card mb-stat ${gold ? 'mb-stat--gold' : ''}`}>
       <dt>{label}</dt>
       <dd>{value}</dd>
+    </div>
+  );
+}
+
+// Comutatorul „plătitor de TVA”. Oprit: comenzile au 0% TVA. Pornit: comenzile NOI primesc cota fiecărui produs
+// (din „Stoc & produse”); prețurile rămân aceleași, cu TVA inclus. Comenzile deja făcute nu se schimbă.
+function VatSettings({ settings, onChanged }: { settings: Settings; onChanged: () => void }) {
+  const [vatPayer, setVatPayer] = useState(settings.vatPayer);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function save() {
+    const text = vatPayer
+      ? 'Pornești TVA-ul? De acum, comenzile noi vor avea TVA după cota fiecărui produs. Prețurile rămân aceleași.'
+      : 'Oprești TVA-ul? Comenzile noi vor avea 0% TVA.';
+    if (!window.confirm(text)) return;
+    try {
+      await saveSettings({ ...settings, vatPayer });
+      setMessage('Salvat.');
+      onChanged();
+    } catch (error) {
+      setMessage(`Nu s-a salvat: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+
+  return (
+    <div className="mb-card mb-card--pad mb-stack">
+      <h2 className="mb-h2">TVA</h2>
+      <p className="mb-small">
+        {settings.vatPayer
+          ? 'Firma e plătitoare de TVA: comenzile noi au TVA după cota fiecărui produs.'
+          : 'Firma nu e plătitoare de TVA: comenzile au 0% TVA. Cotele pe produse sunt pregătite în „Stoc & produse”.'}
+      </p>
+      <div className="mb-row" style={{ flexWrap: 'wrap' }}>
+        <label className="mb-check">
+          <input type="checkbox" checked={vatPayer} onChange={(e) => setVatPayer(e.target.checked)} />
+          Firmă plătitoare de TVA
+        </label>
+        <button type="button" className="mb-btn mb-btn--ghost" disabled={vatPayer === settings.vatPayer} onClick={save}>
+          Salvează
+        </button>
+        {message && (
+          <span role="status" className="mb-small">
+            {message}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -140,7 +188,7 @@ function FeeSettings({ settings, onChanged }: { settings: Settings; onChanged: (
       return;
     }
     try {
-      await saveSettings({ feePercent, feeFixedBani });
+      await saveSettings({ ...settings, feePercent, feeFixedBani });
       setMessage('Salvat.');
       onChanged();
     } catch (error) {

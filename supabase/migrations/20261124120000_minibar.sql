@@ -2,7 +2,7 @@
 -- Toate obiectele au prefixul minibar_, ca să nu se ciocnească cu tabelele site-ului.
 --
 -- Fluxul unei plăți:
---   1. minibar_create_pending_order  — rezervă stocul, creează comanda „in_asteptare” (expiră în 15 minute)
+--   1. minibar_create_pending_order  — rezervă stocul, creează comanda „in_asteptare” (expiră în 10 minute)
 --   2. clientul plătește pe pagina NETOPIA
 --   3. minibar_mark_order_paid / _failed / _reversed — la notificarea NETOPIA (funcția minibar-notificare-netopia)
 --   4. minibar_expire_pending_orders — comenzile neplătite la timp își eliberează stocul
@@ -19,7 +19,9 @@ create table public.minibar_products (
   name text not null check (length(trim(name)) > 0),
   description text not null default '',
   category text not null check (category in ('soft-drinks', 'bere', 'vin', 'spirtoase')),
-  price_bani integer not null check (price_bani > 0),
+  price_bani integer not null check (price_bani > 0), -- prețul final, cu TVA inclus
+  -- Cota de TVA a produsului (21 standard, 11 redus). Se aplică doar când firma e plătitoare de TVA (settings).
+  vat_percent numeric(5, 2) not null default 21 check (vat_percent >= 0 and vat_percent < 100),
   stock integer not null default 0 check (stock >= 0),
   low_stock_threshold integer not null default 3 check (low_stock_threshold >= 0),
   active boolean not null default true,
@@ -36,7 +38,8 @@ create table public.minibar_orders (
   created_at timestamptz not null default now(),
   status text not null default 'in_asteptare'
     check (status in ('in_asteptare', 'platita', 'esuata', 'expirata', 'anulata')),
-  -- Liniile cu numele și prețul din momentul comenzii: [{productId, name, unitPriceBani, quantity}]
+  -- Liniile cu numele, prețul (cu TVA) și cota de TVA din momentul comenzii:
+  -- [{productId, name, unitPriceBani, quantity, vatPercent}]
   lines jsonb not null,
   total_bani integer not null check (total_bani > 0),
   room text,
@@ -45,7 +48,7 @@ create table public.minibar_orders (
   provider_order_id text unique, -- orderID trimis la NETOPIA (numărul comenzii + un sufix aleator)
   payment_id text,               -- ntpID primit de la NETOPIA
   status_message text,
-  expires_at timestamptz not null default now() + interval '15 minutes',
+  expires_at timestamptz not null default now() + interval '10 minutes',
   paid_at timestamptz,
   -- Cheia cu care clientul (și doar el) poate vedea starea comenzii după ce revine de la NETOPIA.
   access_token uuid not null default gen_random_uuid()
@@ -56,7 +59,9 @@ create index minibar_orders_pending_idx on public.minibar_orders (expires_at) wh
 create table public.minibar_settings (
   id integer primary key default 1 check (id = 1),
   fee_percent numeric(5, 2) not null default 1.19 check (fee_percent >= 0 and fee_percent <= 100),
-  fee_fixed_bani integer not null default 30 check (fee_fixed_bani >= 0)
+  fee_fixed_bani integer not null default 30 check (fee_fixed_bani >= 0),
+  -- Firma e plătitoare de TVA? Comenzile noi primesc cota fiecărui produs; altfel 0%. Prețurile nu se schimbă.
+  vat_payer boolean not null default false
 );
 insert into public.minibar_settings default values;
 
@@ -137,8 +142,10 @@ declare
   v_lines jsonb := '[]'::jsonb;
   v_total integer := 0;
   v_order public.minibar_orders;
+  v_vat_payer boolean;
 begin
   perform public.minibar_expire_pending_orders();
+  select vat_payer into v_vat_payer from public.minibar_settings where id = 1;
 
   if (select count(*) from public.minibar_orders where status = 'in_asteptare') >= 10 then
     raise exception 'PREA_MULTE_PLATI_IN_CURS';
@@ -169,7 +176,9 @@ begin
 
     update public.minibar_products set stock = stock - r.qty where id = p.id;
     v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-      'productId', p.id, 'name', p.name, 'unitPriceBani', p.price_bani, 'quantity', r.qty));
+      'productId', p.id, 'name', p.name, 'unitPriceBani', p.price_bani, 'quantity', r.qty,
+      -- cota din momentul comenzii; 0 cât timp firma nu e plătitoare de TVA
+      'vatPercent', case when coalesce(v_vat_payer, false) then p.vat_percent else 0 end));
     v_total := v_total + p.price_bani * r.qty;
   end loop;
 

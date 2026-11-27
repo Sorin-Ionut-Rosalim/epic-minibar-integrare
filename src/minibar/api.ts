@@ -17,6 +17,7 @@ interface ProductRow {
   description: string;
   category: Product['category'];
   price_bani: number;
+  vat_percent: number | string;
   stock: number;
   low_stock_threshold: number;
   active: boolean;
@@ -43,6 +44,7 @@ const toProduct = (r: ProductRow): Product => ({
   description: r.description,
   category: r.category,
   priceBani: r.price_bani,
+  vatPercent: Number(r.vat_percent),
   stock: r.stock,
   lowStockThreshold: r.low_stock_threshold,
   active: r.active,
@@ -81,6 +83,7 @@ export async function saveProduct(p: Product): Promise<void> {
       description: p.description,
       category: p.category,
       price_bani: p.priceBani,
+      vat_percent: p.vatPercent,
       stock: p.stock,
       low_stock_threshold: p.lowStockThreshold,
       active: p.active,
@@ -109,15 +112,16 @@ export async function getSettings(): Promise<Settings> {
   const row = check(await supabase.from('minibar_settings').select('*').eq('id', 1).single()) as {
     fee_percent: number | string;
     fee_fixed_bani: number;
+    vat_payer: boolean;
   };
-  return { feePercent: Number(row.fee_percent), feeFixedBani: row.fee_fixed_bani };
+  return { feePercent: Number(row.fee_percent), feeFixedBani: row.fee_fixed_bani, vatPayer: row.vat_payer };
 }
 
 export async function saveSettings(s: Settings): Promise<void> {
   check(
     await supabase
       .from('minibar_settings')
-      .update({ fee_percent: s.feePercent, fee_fixed_bani: s.feeFixedBani })
+      .update({ fee_percent: s.feePercent, fee_fixed_bani: s.feeFixedBani, vat_payer: s.vatPayer })
       .eq('id', 1),
   );
 }

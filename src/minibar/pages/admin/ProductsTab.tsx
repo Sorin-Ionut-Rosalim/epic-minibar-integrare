@@ -77,7 +77,8 @@ export default function ProductsTab({ products, lowStock, onChanged }: Props) {
             <tr>
               <th>Produs</th>
               <th>Categorie</th>
-              <th className="mb-right">Preț</th>
+              <th className="mb-right">Preț cu TVA</th>
+              <th className="mb-right">TVA</th>
               <th style={{ textAlign: 'center' }}>Stoc</th>
               <th style={{ textAlign: 'center' }}>Prag</th>
               <th />
@@ -95,6 +96,7 @@ export default function ProductsTab({ products, lowStock, onChanged }: Props) {
                   </td>
                   <td className="mb-nowrap">{CATEGORIES.find((c) => c.id === product.category)?.label}</td>
                   <td className="mb-nowrap mb-right mb-num">{formatLei(product.priceBani)}</td>
+                  <td className="mb-nowrap mb-right mb-num mb-muted">{product.vatPercent}%</td>
                   <td>
                     <div className="mb-row" style={{ justifyContent: 'center', gap: 6 }}>
                       <button
@@ -151,6 +153,7 @@ function ProductForm(props: { product: Product | null; onCancel: () => void; onS
   const [description, setDescription] = useState(product?.description ?? '');
   const [category, setCategory] = useState<Category>(product?.category ?? 'soft-drinks');
   const [price, setPrice] = useState(product ? baniToInput(product.priceBani) : '');
+  const [vatPercent, setVatPercent] = useState(product?.vatPercent ?? 21);
   const [stock, setStock] = useState(String(product?.stock ?? 0));
   const [threshold, setThreshold] = useState(String(product?.lowStockThreshold ?? 3));
   const [active, setActive] = useState(product?.active ?? true);
@@ -173,6 +176,7 @@ function ProductForm(props: { product: Product | null; onCancel: () => void; onS
         description: description.trim(),
         category,
         priceBani,
+        vatPercent,
         stock: stockNumber,
         lowStockThreshold: thresholdNumber,
         active,
@@ -204,9 +208,20 @@ function ProductForm(props: { product: Product | null; onCancel: () => void; onS
           <label className="mb-label" htmlFor="mb-p-description">Descriere</label>
           <input id="mb-p-description" className="mb-field" maxLength={300} value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
-        <div>
-          <label className="mb-label" htmlFor="mb-p-price">Preț (lei)</label>
-          <input id="mb-p-price" className="mb-field" inputMode="decimal" placeholder="12,50" value={price} onChange={(e) => setPrice(e.target.value)} />
+        <div className="mb-grid-2">
+          <div>
+            <label className="mb-label" htmlFor="mb-p-price">Preț cu TVA (lei)</label>
+            <input id="mb-p-price" className="mb-field" inputMode="decimal" placeholder="12,50" value={price} onChange={(e) => setPrice(e.target.value)} />
+          </div>
+          <div>
+            {/* Se aplică doar când firma e plătitoare de TVA (Raport → TVA). Cota o stabilește contabilul. */}
+            <label className="mb-label" htmlFor="mb-p-vat">Cotă TVA</label>
+            <select id="mb-p-vat" className="mb-field" value={vatPercent} onChange={(e) => setVatPercent(Number(e.target.value))}>
+              {[21, 11, 0].map((v) => (
+                <option key={v} value={v}>{v}%</option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="mb-grid-2">
           <div>

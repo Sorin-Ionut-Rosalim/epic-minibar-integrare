@@ -1,5 +1,6 @@
 import { ORDER_STATUS_LABEL, type Order } from '../types';
 import { baniToInput, formatDateTime } from './format';
+import { orderVatBani } from './vat';
 import type { TopProduct } from './reports';
 
 // CSV cu ";" și zecimale cu virgulă, ca să se deschidă direct în Excel pe română.
@@ -17,12 +18,13 @@ function toCsv(header: string[], rows: (string | number)[][]): string {
 
 export function ordersCsv(orders: Order[]): string {
   return toCsv(
-    ['Număr', 'Data', 'Produse', 'Total (lei)', 'Cameră', 'Email', 'Status', 'Procesator', 'Referință plată'],
+    ['Număr', 'Data', 'Produse', 'Total cu TVA (lei)', 'TVA (lei)', 'Cameră', 'Email', 'Status', 'Procesator', 'Referință plată'],
     orders.map((o) => [
       o.number,
       formatDateTime(o.createdAt),
       o.lines.map((l) => `${l.quantity} × ${l.name}`).join(', '),
       baniToInput(o.totalBani),
+      baniToInput(orderVatBani(o)),
       o.room ?? '',
       o.email ?? '',
       ORDER_STATUS_LABEL[o.status],

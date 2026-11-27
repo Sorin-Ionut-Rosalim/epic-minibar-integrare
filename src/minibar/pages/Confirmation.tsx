@@ -3,9 +3,11 @@ import { COMPANY } from '../company';
 import { telHref } from '../components/LegalFooter';
 import { PATHS } from '../config';
 import { formatDateTime, formatLei } from '../lib/format';
+import { orderVatBani } from '../lib/vat';
 import type { Order } from '../types';
 
 export default function Confirmation({ order }: { order: Order }) {
+  const vatBani = orderVatBani(order);
   return (
     <div className="mb-stack-lg mb-center">
       <div className="mb-badge-circle">
@@ -48,6 +50,12 @@ export default function Confirmation({ order }: { order: Order }) {
             <span>Total plătit</span>
             <span className="mb-gold mb-num">{formatLei(order.totalBani)}</span>
           </li>
+          {vatBani > 0 && (
+            <li className="mb-small">
+              <span>din care TVA</span>
+              <span className="mb-num">{formatLei(vatBani)}</span>
+            </li>
+          )}
         </ul>
       </div>
 

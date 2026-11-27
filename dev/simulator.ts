@@ -175,7 +175,7 @@ async function asUser<T>(req: Request, work: (tx: Transaction) => Promise<T>): P
   });
 }
 
-const PRODUCT_COLUMNS = ['id', 'name', 'description', 'category', 'price_bani', 'stock', 'low_stock_threshold', 'active', 'image_url'];
+const PRODUCT_COLUMNS = ['id', 'name', 'description', 'category', 'price_bani', 'vat_percent', 'stock', 'low_stock_threshold', 'active', 'image_url'];
 
 async function restApi(req: Request, url: URL, cors: Record<string, string>): Promise<Response> {
   const table = url.pathname.replace('/rest/v1/', '');
@@ -209,8 +209,8 @@ async function restApi(req: Request, url: URL, cors: Record<string, string>): Pr
       return ok(rows[0]);
     }
     if (table === 'minibar_settings' && req.method === 'PATCH') {
-      const s = (await req.json()) as { fee_percent: number; fee_fixed_bani: number };
-      await asUser(req, (tx) => tx.query('update minibar_settings set fee_percent = $1, fee_fixed_bani = $2 where id = 1', [s.fee_percent, s.fee_fixed_bani]));
+      const s = (await req.json()) as { fee_percent: number; fee_fixed_bani: number; vat_payer: boolean };
+      await asUser(req, (tx) => tx.query('update minibar_settings set fee_percent = $1, fee_fixed_bani = $2, vat_payer = $3 where id = 1', [s.fee_percent, s.fee_fixed_bani, s.vat_payer]));
       return ok(null);
     }
     if (table === 'minibar_admins' && req.method === 'GET') {
@@ -292,7 +292,7 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     const status = form.get('status');
     if (status === '3') setTimeout(() => sendIpn(p, id.slice(0, 8), 3, 'Tranzacție aprobată'), IPN_DELAY_MS);
     if (status === '12') setTimeout(() => sendIpn(p, id.slice(0, 8), 12, 'Card refuzat de banca emitentă'), IPN_DELAY_MS);
-    // „renunta”: NETOPIA nu trimite nimic; comanda expiră singură după 15 minute
+    // „renunta”: NETOPIA nu trimite nimic; comanda expiră singură după 10 minute
     console.log(`clientul a ales: ${status} pentru ${p.orderID}`);
     return send(res, new Response(null, { status: 303, headers: { Location: p.redirectUrl } }));
   }

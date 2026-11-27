@@ -12,6 +12,8 @@ let db: PGlite;
 beforeEach(async () => {
   db = new PGlite();
   await applyMigrations(db);
+  // Stocuri fixe pentru teste, independente de stocul din meniu.
+  await db.exec(`update minibar_products set stock = 6 where id = 'p11'; update minibar_products set stock = 1 where id = 'p17'`);
 });
 
 async function stock(id: string): Promise<number> {
@@ -25,7 +27,7 @@ interface OrderRow {
   status: string;
   total_bani: number;
   provider_order_id: string;
-  lines: { productId: string; name: string; unitPriceBani: number; quantity: number }[];
+  lines: { productId: string; name: string; unitPriceBani: number; quantity: number; vatPercent: number }[];
   status_message: string | null;
   paid_at: string | null;
 }
@@ -54,7 +56,7 @@ describe('create_pending_order', () => {
     assert.equal(order.number, 'EB-00001');
     assert.equal(order.total_bani, 2 * 1800); // prețul trimis de telefon (1 ban) e ignorat
     assert.match(order.provider_order_id, /^EB-00001-[0-9a-f]{8}$/);
-    assert.deepEqual(order.lines, [{ productId: 'p11', name: 'Corona', unitPriceBani: 1800, quantity: 2 }]);
+    assert.deepEqual(order.lines, [{ productId: 'p11', name: 'Corona', unitPriceBani: 1800, quantity: 2, vatPercent: 0 }]);
     assert.equal(await stock('p11'), before - 2);
   });
 
@@ -144,6 +146,24 @@ describe('rezultatul plății', () => {
     await assert.rejects(call('minibar_mark_order_paid', order.provider_order_id, 'ntp-6', null), /SUMA_DIFERITA/);
     const r = await db.query<{ status: string }>('select status from minibar_orders where id = $1', [order.id]);
     assert.equal(r.rows[0].status, 'in_asteptare');
+  });
+});
+
+describe('TVA', () => {
+  test('oprit implicit: comenzile au 0%, prețul rămâne același', async () => {
+    const order = await createOrder([{ productId: 'p1', quantity: 1 }, { productId: 'p11', quantity: 1 }]);
+    assert.deepEqual(order.lines.map((l) => [l.productId, l.vatPercent]), [['p1', 0], ['p11', 0]]);
+    assert.equal(order.total_bani, 800 + 1800);
+  });
+
+  test('pornit din setări: fiecare linie primește cota produsului; comenzile vechi nu se schimbă', async () => {
+    const before = await createOrder([{ productId: 'p1', quantity: 1 }]);
+    await db.exec('update minibar_settings set vat_payer = true where id = 1');
+    const after = await createOrder([{ productId: 'p1', quantity: 1 }, { productId: 'p11', quantity: 1 }]);
+    assert.deepEqual(after.lines.map((l) => [l.productId, l.vatPercent]), [['p1', 11], ['p11', 21]]);
+    assert.equal(after.total_bani, 800 + 1800);
+    const old = await db.query<{ lines: OrderRow['lines'] }>('select lines from minibar_orders where id = $1', [before.id]);
+    assert.equal(old.rows[0].lines[0].vatPercent, 0);
   });
 });
 

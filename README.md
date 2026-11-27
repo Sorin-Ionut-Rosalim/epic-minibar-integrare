@@ -89,13 +89,20 @@ different from the one in `supabase/functions/_minibar/config.ts`.
 - [ ] Supabase Auth: public sign-up off, unless the site needs it.
 - [ ] Print the QR poster from `/minibar/qr` and stick it on the minibar.
 
+### ✅ VAT (when the company becomes a VAT payer)
+
+- [ ] Check each product's VAT rate in `/minibar/admin` → *Stoc & produse* (proposed: 11% water, 21% the rest; confirm with the accountant).
+- [ ] On the first day as a VAT payer: `/minibar/admin` → *Raport* → *TVA* → tick **Firmă plătitoare de TVA** → *Salvează*.
+      New orders then carry VAT at each product's rate; prices stay the same (VAT included); older orders are unchanged.
+      The report shows the collected VAT and the CSV export has a VAT column.
+
 ### ❓ Ask NETOPIA
 
 - [ ] Which billing fields are mandatory (the guest gives only an email; the rest is filled with the hotel's data
       in `supabase/functions/_minibar/config.ts`; the postal code there is a placeholder).
 - [ ] Whether alcohol is accepted for an unattended sale.
 - [ ] Whether the notification public key is the same in sandbox and live.
-- [ ] Whether a notification is sent when the guest abandons the payment (otherwise the order expires after 15
+- [ ] Whether a notification is sent when the guest abandons the payment (otherwise the order expires after 10
       minutes).
 
 ### How a payment works
@@ -108,7 +115,7 @@ different from the one in `supabase/functions/_minibar/config.ts`.
    `platita` or `esuata`.
 4. The guest returns to `/minibar/plata`, which polls `minibar-stare-comanda` until it sees the result.
 
-Unpaid orders expire after 15 minutes and release their stock. Limits: max. 10 units per product, max. 10
+Unpaid orders expire after 10 minutes and release their stock. Limits: max. 10 units per product, max. 10
 payments in progress at the same time.
 
 ### Local test (no accounts needed)
@@ -211,13 +218,20 @@ notificări decât cea din `supabase/functions/_minibar/config.ts`.
 - [ ] Supabase Auth: înscrierea publică oprită, dacă site-ul nu are nevoie de ea.
 - [ ] Afișul QR printat din `/minibar/qr` și lipit pe minibar.
 
+### ✅ TVA (când firma devine plătitoare de TVA)
+
+- [ ] Verifică cota de TVA a fiecărui produs în `/minibar/admin` → *Stoc & produse* (propus: 11% apa, 21% restul; de confirmat cu contabilul).
+- [ ] Din prima zi ca plătitor de TVA: `/minibar/admin` → *Raport* → *TVA* → bifează **Firmă plătitoare de TVA** → *Salvează*.
+      Comenzile noi primesc TVA după cota fiecărui produs; prețurile rămân aceleași (cu TVA inclus); comenzile vechi nu se schimbă.
+      Raportul arată TVA-ul colectat, iar exportul CSV are coloană de TVA.
+
 ### ❓ De întrebat NETOPIA
 
 - [ ] Ce câmpuri de facturare sunt obligatorii (oaspetele dă doar emailul; restul se completează cu datele hotelului
       în `supabase/functions/_minibar/config.ts`; codul poștal de acolo e provizoriu).
 - [ ] Dacă alcoolul e acceptat la o vânzare fără personal.
 - [ ] Dacă cheia publică pentru notificări e aceeași în sandbox și live.
-- [ ] Dacă trimit notificare când oaspetele renunță la plată (altfel comanda expiră după 15 minute).
+- [ ] Dacă trimit notificare când oaspetele renunță la plată (altfel comanda expiră după 10 minute).
 
 ### Cum merge o plată
 
@@ -228,7 +242,7 @@ notificări decât cea din `supabase/functions/_minibar/config.ts`.
    punctul de vânzare, hash-ul conținutului și suma exactă în lei, apoi marchează comanda `platita` sau `esuata`.
 4. Oaspetele revine pe `/minibar/plata`, care întreabă `minibar-stare-comanda` până vede rezultatul.
 
-Comenzile neplătite în 15 minute expiră și își eliberează stocul. Limite: max. 10 bucăți dintr-un produs și max. 10
+Comenzile neplătite în 10 minute expiră și își eliberează stocul. Limite: max. 10 bucăți dintr-un produs și max. 10
 plăți în curs în același timp.
 
 ### Test local (fără conturi)

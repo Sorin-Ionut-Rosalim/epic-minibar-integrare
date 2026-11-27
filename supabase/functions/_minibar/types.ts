@@ -4,7 +4,7 @@ export interface OrderRow {
   number: string;
   created_at: string;
   status: 'in_asteptare' | 'platita' | 'esuata' | 'expirata' | 'anulata';
-  lines: { productId: string; name: string; unitPriceBani: number; quantity: number }[];
+  lines: { productId: string; name: string; unitPriceBani: number; quantity: number; vatPercent?: number }[];
   total_bani: number;
   room: string | null;
   email: string | null;

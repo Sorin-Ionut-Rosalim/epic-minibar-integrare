@@ -1,5 +1,6 @@
 import type { Order, Settings } from '../types';
 import { localDayKey } from './format';
+import { orderVatBani } from './vat';
 
 // Perioada raportului: o zi ("2026-11-10") sau o lună ("2026-11").
 export type Period = { kind: 'zi'; value: string } | { kind: 'luna'; value: string };
@@ -24,7 +25,8 @@ export interface TopProduct {
 
 export interface Report {
   orderCount: number;
-  salesBani: number;
+  salesBani: number; // cu TVA
+  vatBani: number; // TVA colectat (0 înainte ca firma să fie plătitoare de TVA)
   feeBani: number;
   netBani: number;
   topProducts: TopProduct[]; // cele mai vândute primele
@@ -34,6 +36,7 @@ export interface Report {
 export function buildReport(orders: Order[], settings: Settings): Report {
   const paid = orders.filter((o) => o.status === 'platita');
   const salesBani = paid.reduce((sum, o) => sum + o.totalBani, 0);
+  const vatBani = paid.reduce((sum, o) => sum + orderVatBani(o), 0);
   const feeBani = paid.reduce((sum, o) => sum + estimateFeeBani(o.totalBani, settings), 0);
 
   const byProduct = new Map<string, TopProduct>();
@@ -49,5 +52,5 @@ export function buildReport(orders: Order[], settings: Settings): Report {
     (a, b) => b.quantity - a.quantity || b.revenueBani - a.revenueBani,
   );
 
-  return { orderCount: paid.length, salesBani, feeBani, netBani: salesBani - feeBani, topProducts };
+  return { orderCount: paid.length, salesBani, vatBani, feeBani, netBani: salesBani - vatBani - feeBani, topProducts };
 }
