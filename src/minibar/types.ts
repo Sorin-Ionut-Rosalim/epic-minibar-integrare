@@ -1,18 +1,17 @@
 // Toate sumele sunt în bani (număr întreg), ca să nu apară erori de rotunjire: 12,50 lei = 1250.
 
-export type Category = 'vinuri' | 'bere' | 'cafea-ceai' | 'apa-sucuri' | 'snacks' | 'ciocolata';
+// Categoriile din meniul minibarului, în ordinea în care apar pe pagină.
+export type Category = 'soft-drinks' | 'bere' | 'vin' | 'spirtoase';
 
 export const CATEGORIES: { id: Category; label: string }[] = [
-  { id: 'vinuri', label: 'Vinuri & spumante' },
-  { id: 'bere', label: 'Beri locale' },
-  { id: 'cafea-ceai', label: 'Specialty coffee & ceai' },
-  { id: 'apa-sucuri', label: 'Apă & sucuri' },
-  { id: 'snacks', label: 'Snacks' },
-  { id: 'ciocolata', label: 'Ciocolată' },
+  { id: 'soft-drinks', label: 'Soft drinks' },
+  { id: 'bere', label: 'Bere' },
+  { id: 'vin', label: 'Vin' },
+  { id: 'spirtoase', label: 'Spirtoase' },
 ];
 
 // Categoriile cu alcool: dacă sunt în coș, clientul confirmă la plată că are peste 18 ani.
-export const ALCOHOL_CATEGORIES: Category[] = ['vinuri', 'bere'];
+export const ALCOHOL_CATEGORIES: Category[] = ['bere', 'vin', 'spirtoase'];
 
 export interface Product {
   id: string;

@@ -47,41 +47,41 @@ async function call(fn: string, ...args: unknown[]) {
 
 describe('create_pending_order', () => {
   test('rezervă stocul și ia prețurile din baza de date', async () => {
-    const before = await stock('p1');
-    const order = await createOrder([{ productId: 'p1', quantity: 2, unitPriceBani: 1 }], 'Golden Room');
+    const before = await stock('p11');
+    const order = await createOrder([{ productId: 'p11', quantity: 2, unitPriceBani: 1 }], 'Golden Room');
 
     assert.equal(order.status, 'in_asteptare');
     assert.equal(order.number, 'EB-00001');
-    assert.equal(order.total_bani, 2 * 8500); // prețul trimis de telefon (1 ban) e ignorat
+    assert.equal(order.total_bani, 2 * 1800); // prețul trimis de telefon (1 ban) e ignorat
     assert.match(order.provider_order_id, /^EB-00001-[0-9a-f]{8}$/);
-    assert.deepEqual(order.lines, [{ productId: 'p1', name: 'Fetească Regală, alb sec', unitPriceBani: 8500, quantity: 2 }]);
-    assert.equal(await stock('p1'), before - 2);
+    assert.deepEqual(order.lines, [{ productId: 'p11', name: 'Corona', unitPriceBani: 1800, quantity: 2 }]);
+    assert.equal(await stock('p11'), before - 2);
   });
 
   test('adună același produs trimis de două ori', async () => {
     const order = await createOrder([
-      { productId: 'p12', quantity: 1 },
-      { productId: 'p12', quantity: 2 },
+      { productId: 'p1', quantity: 1 },
+      { productId: 'p1', quantity: 2 },
     ]);
     assert.equal(order.lines.length, 1);
     assert.equal(order.lines[0].quantity, 3);
   });
 
   test('stoc insuficient: eroare cu numele și cantitatea, fără să atingă stocul', async () => {
-    const before = await stock('p5');
-    await assert.rejects(createOrder([{ productId: 'p1', quantity: 1 }, { productId: 'p5', quantity: 99 }]), {
+    const before = await stock('p17');
+    await assert.rejects(createOrder([{ productId: 'p11', quantity: 1 }, { productId: 'p17', quantity: 99 }]), {
       message: 'CANTITATE_INVALIDA',
     });
-    await assert.rejects(createOrder([{ productId: 'p1', quantity: 1 }, { productId: 'p5', quantity: 10 }]), {
-      message: `STOC_INSUFICIENT:Șampanie brut:${before}`,
+    await assert.rejects(createOrder([{ productId: 'p11', quantity: 1 }, { productId: 'p17', quantity: 10 }]), {
+      message: `STOC_INSUFICIENT:Jägermeister:${before}`,
     });
-    assert.equal(await stock('p5'), before);
-    assert.equal(await stock('p1'), 6); // nici primul produs nu rămâne rezervat
+    assert.equal(await stock('p17'), before);
+    assert.equal(await stock('p11'), 6); // nici primul produs nu rămâne rezervat
   });
 
   test('produs ascuns sau inexistent', async () => {
     await db.exec(`update minibar_products set active = false where id = 'p2'`);
-    await assert.rejects(createOrder([{ productId: 'p2', quantity: 1 }]), { message: /^PRODUS_INDISPONIBIL:Fetească Neagră/ });
+    await assert.rejects(createOrder([{ productId: 'p2', quantity: 1 }]), { message: /^PRODUS_INDISPONIBIL:Apă minerală/ });
     await assert.rejects(createOrder([{ productId: 'nu-exista', quantity: 1 }]), { message: 'PRODUS_INDISPONIBIL:nu-exista' });
     await assert.rejects(createOrder([]), { message: 'COS_GOL' });
   });
@@ -89,47 +89,47 @@ describe('create_pending_order', () => {
 
 describe('rezultatul plății', () => {
   test('plătită, iar a doua notificare nu schimbă nimic', async () => {
-    const order = await createOrder([{ productId: 'p1', quantity: 1 }]);
+    const order = await createOrder([{ productId: 'p11', quantity: 1 }]);
     const paid = await call('minibar_mark_order_paid', order.provider_order_id, 'ntp-1', order.total_bani);
     assert.equal(paid.status, 'platita');
-    assert.equal(await stock('p1'), 5);
+    assert.equal(await stock('p11'), 5);
 
     const again = await call('minibar_mark_order_paid', order.provider_order_id, 'ntp-1', order.total_bani);
     assert.equal(String(again.paid_at), String(paid.paid_at));
-    assert.equal(await stock('p1'), 5);
+    assert.equal(await stock('p11'), 5);
   });
 
   test('refuzată: stocul revine; o comandă plătită nu mai poate fi refuzată', async () => {
-    const order = await createOrder([{ productId: 'p1', quantity: 2 }]);
+    const order = await createOrder([{ productId: 'p11', quantity: 2 }]);
     const failed = await call('minibar_mark_order_failed', order.provider_order_id, 'Card refuzat');
     assert.equal(failed.status, 'esuata');
-    assert.equal(await stock('p1'), 6);
+    assert.equal(await stock('p11'), 6);
 
-    const other = await createOrder([{ productId: 'p1', quantity: 1 }]);
+    const other = await createOrder([{ productId: 'p11', quantity: 1 }]);
     await call('minibar_mark_order_paid', other.provider_order_id, 'ntp-2', other.total_bani);
     const unchanged = await call('minibar_mark_order_failed', other.provider_order_id, 'întârziată');
     assert.equal(unchanged.status, 'platita');
-    assert.equal(await stock('p1'), 5);
+    assert.equal(await stock('p11'), 5);
   });
 
   test('expirată, apoi plătită totuși: stocul se ia din nou și adminul primește un mesaj', async () => {
-    const order = await createOrder([{ productId: 'p1', quantity: 2 }]);
+    const order = await createOrder([{ productId: 'p11', quantity: 2 }]);
     await db.exec(`update minibar_orders set expires_at = now() - interval '1 minute'`);
     assert.equal((await db.query<{ n: number }>('select minibar_expire_pending_orders() as n')).rows[0].n, 1);
-    assert.equal(await stock('p1'), 6);
+    assert.equal(await stock('p11'), 6);
 
     const paid = await call('minibar_mark_order_paid', order.provider_order_id, 'ntp-3', order.total_bani);
     assert.equal(paid.status, 'platita');
     assert.match(paid.status_message ?? '', /expirase/);
-    assert.equal(await stock('p1'), 4);
+    assert.equal(await stock('p11'), 4);
   });
 
   test('rambursată după plată: anulată, fără să pună stocul la loc', async () => {
-    const order = await createOrder([{ productId: 'p1', quantity: 1 }]);
+    const order = await createOrder([{ productId: 'p11', quantity: 1 }]);
     await call('minibar_mark_order_paid', order.provider_order_id, 'ntp-4', order.total_bani);
     const reversed = await call('minibar_mark_order_reversed', order.provider_order_id, 'Rambursată');
     assert.equal(reversed.status, 'anulata');
-    assert.equal(await stock('p1'), 5);
+    assert.equal(await stock('p11'), 5);
   });
 
   test('comandă necunoscută', async () => {
@@ -137,9 +137,9 @@ describe('rezultatul plății', () => {
   });
 
   test('suma confirmată diferită de total: comanda rămâne neplătită', async () => {
-    const order = await createOrder([{ productId: 'p1', quantity: 1 }]);
+    const order = await createOrder([{ productId: 'p11', quantity: 1 }]);
     await assert.rejects(call('minibar_mark_order_paid', order.provider_order_id, 'ntp-6', 100), {
-      message: 'SUMA_DIFERITA:100:8500',
+      message: 'SUMA_DIFERITA:100:1800',
     });
     await assert.rejects(call('minibar_mark_order_paid', order.provider_order_id, 'ntp-6', null), /SUMA_DIFERITA/);
     const r = await db.query<{ status: string }>('select status from minibar_orders where id = $1', [order.id]);
@@ -149,22 +149,22 @@ describe('rezultatul plății', () => {
 
 describe('limite împotriva blocării stocului', () => {
   test('maximum 10 bucăți dintr-un produs', async () => {
-    await assert.rejects(createOrder([{ productId: 'p12', quantity: 11 }]), { message: 'CANTITATE_INVALIDA' });
-    assert.equal((await createOrder([{ productId: 'p12', quantity: 10 }])).lines[0].quantity, 10);
+    await assert.rejects(createOrder([{ productId: 'p1', quantity: 11 }]), { message: 'CANTITATE_INVALIDA' });
+    assert.equal((await createOrder([{ productId: 'p1', quantity: 10 }])).lines[0].quantity, 10);
   });
 
   test('maximum 10 plăți neterminate în același timp; după expirare se poate din nou', async () => {
-    for (let i = 0; i < 10; i++) await createOrder([{ productId: 'p12', quantity: 1 }]);
-    await assert.rejects(createOrder([{ productId: 'p12', quantity: 1 }]), { message: 'PREA_MULTE_PLATI_IN_CURS' });
+    for (let i = 0; i < 10; i++) await createOrder([{ productId: 'p1', quantity: 1 }]);
+    await assert.rejects(createOrder([{ productId: 'p1', quantity: 1 }]), { message: 'PREA_MULTE_PLATI_IN_CURS' });
 
     await db.exec(`update minibar_orders set expires_at = now() - interval '1 minute'`);
-    assert.equal((await createOrder([{ productId: 'p12', quantity: 1 }])).status, 'in_asteptare');
+    assert.equal((await createOrder([{ productId: 'p1', quantity: 1 }])).status, 'in_asteptare');
   });
 });
 
 describe('admin și drepturi', () => {
   test('anularea din admin cere un admin și pune stocul la loc', async () => {
-    const order = await createOrder([{ productId: 'p1', quantity: 1 }]);
+    const order = await createOrder([{ productId: 'p11', quantity: 1 }]);
     await call('minibar_mark_order_paid', order.provider_order_id, 'ntp-5', order.total_bani);
 
     await assert.rejects(db.query('select minibar_cancel_order($1)', [order.id]), { message: 'DOAR_ADMIN' });
@@ -174,28 +174,28 @@ describe('admin și drepturi', () => {
     await db.query('select minibar_cancel_order($1)', [order.id]);
     const r = await db.query<{ status: string }>('select status from minibar_orders where id = $1', [order.id]);
     assert.equal(r.rows[0].status, 'anulata');
-    assert.equal(await stock('p1'), 6);
+    assert.equal(await stock('p11'), 6);
   });
 
   test('anonimul vede doar produsele active și nu poate apela funcțiile de plată', async () => {
-    await createOrder([{ productId: 'p1', quantity: 1 }]);
+    await createOrder([{ productId: 'p11', quantity: 1 }]);
     await db.exec(`update minibar_products set active = false where id = 'p2'`);
 
     await db.exec('set role anon');
     const products = await db.query('select id from minibar_products');
-    assert.equal(products.rows.length, 20);
+    assert.equal(products.rows.length, 16);
     assert.equal((await db.query('select * from minibar_orders')).rows.length, 0);
     assert.equal((await db.query('select * from minibar_settings')).rows.length, 0);
-    await assert.rejects(createOrder([{ productId: 'p1', quantity: 1 }]), /permission denied/);
+    await assert.rejects(createOrder([{ productId: 'p11', quantity: 1 }]), /permission denied/);
     await assert.rejects(db.query(`select minibar_mark_order_paid('x', 'y', 1)`), /permission denied/);
     // RLS nu dă eroare la o modificare nepermisă, doar nu modifică niciun rând; verificăm prețul mai jos.
     await db.exec(`update minibar_products set price_bani = 1`);
     await db.exec('reset role');
-    assert.equal((await db.query<{ price_bani: number }>(`select price_bani from minibar_products where id = 'p1'`)).rows[0].price_bani, 8500);
+    assert.equal((await db.query<{ price_bani: number }>(`select price_bani from minibar_products where id = 'p11'`)).rows[0].price_bani, 1800);
   });
 
   test('un utilizator autentificat care nu e admin nu vede comenzile', async () => {
-    await createOrder([{ productId: 'p1', quantity: 1 }]);
+    await createOrder([{ productId: 'p11', quantity: 1 }]);
     await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, ['22222222-2222-2222-2222-222222222222']);
     await db.exec('set role authenticated');
     assert.equal((await db.query('select * from minibar_orders')).rows.length, 0);

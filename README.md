@@ -27,7 +27,7 @@ project). It touches nothing that already exists:
 | `supabase/migrations/` | tables, access rules (RLS), stock and payment functions | yes |
 | `supabase/functions/` | server functions: start payment, NETOPIA notification, order status | yes |
 | `integrare/supabase-config.toml` | function settings for `supabase/config.toml` | yes (append) |
-| `supabase/minibar-produse-exemplu.sql` | 21 sample products | optional, for testing |
+| `supabase/minibar-produse-exemplu.sql` | the 17 products and prices from the Epic Minibar menu (starting stock is a placeholder) | yes, run once |
 | `dev/` | local Supabase + NETOPIA simulator, tests, test page | no |
 
 Pages: `/minibar` (guest), `/minibar/plata` (return from NETOPIA), `/minibar/admin`, `/minibar/qr` (printable
@@ -55,7 +55,7 @@ poster), and the legal pages NETOPIA requires: `/minibar/termeni`, `/minibar/con
       insert into public.minibar_admins (user_id) select id from auth.users where email = '<email>';
       ```
       Only accounts listed in `minibar_admins` can see orders.
-- [ ] **7. Products** — add them in `/minibar/admin` (or, for a test, run `supabase/minibar-produse-exemplu.sql`).
+- [ ] **7. Products** — run `supabase/minibar-produse-exemplu.sql` once (the menu), then set the real stock in `/minibar/admin`.
 - [ ] **8. Check** — open `/minibar`, `/minibar/admin` and `/minibar/qr` in the site.
 
 ### ✅ Turn on NETOPIA (once the account exists)
@@ -149,7 +149,7 @@ Lovable). Nu atinge nimic din ce există:
 | `supabase/migrations/` | tabelele, regulile de acces (RLS), funcțiile de stoc și plată | da |
 | `supabase/functions/` | funcțiile de server: pornirea plății, notificarea NETOPIA, starea comenzii | da |
 | `integrare/supabase-config.toml` | setările funcțiilor, pentru `supabase/config.toml` | da (se adaugă la final) |
-| `supabase/minibar-produse-exemplu.sql` | 21 de produse exemplu | opțional, pentru test |
+| `supabase/minibar-produse-exemplu.sql` | cele 17 produse și prețuri din meniul Epic Minibar (stocul de pornire e provizoriu) | da, se rulează o dată |
 | `dev/` | simulator Supabase + NETOPIA, teste, pagină de test | nu |
 
 Pagini: `/minibar` (oaspete), `/minibar/plata` (întoarcerea de la NETOPIA), `/minibar/admin`, `/minibar/qr`
@@ -177,7 +177,7 @@ Pagini: `/minibar` (oaspete), `/minibar/plata` (întoarcerea de la NETOPIA), `/m
       insert into public.minibar_admins (user_id) select id from auth.users where email = '<email>';
       ```
       Doar conturile din `minibar_admins` văd comenzile.
-- [ ] **7. Produsele** — se adaugă din `/minibar/admin` (sau, pentru test, cu `supabase/minibar-produse-exemplu.sql`).
+- [ ] **7. Produsele** — rulează o dată `supabase/minibar-produse-exemplu.sql` (meniul), apoi pune stocul real din `/minibar/admin`.
 - [ ] **8. Verificare** — deschide în site `/minibar`, `/minibar/admin` și `/minibar/qr`.
 
 ### ✅ Pornirea NETOPIA (când există contul)

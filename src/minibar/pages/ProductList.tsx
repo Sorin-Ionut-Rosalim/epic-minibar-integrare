@@ -1,15 +1,13 @@
-import { Beer, Candy, Coffee, Cookie, GlassWater, Minus, Plus, Wine, type LucideIcon } from 'lucide-react';
+import { Beer, GlassWater, Martini, Minus, Plus, Wine, type LucideIcon } from 'lucide-react';
 import { MAX_PER_PRODUCT } from '../config';
 import { formatLei } from '../lib/format';
 import { CATEGORIES, type Cart, type Category, type Product } from '../types';
 
 const CATEGORY_ICON: Record<Category, LucideIcon> = {
-  vinuri: Wine,
+  'soft-drinks': GlassWater,
   bere: Beer,
-  'cafea-ceai': Coffee,
-  'apa-sucuri': GlassWater,
-  snacks: Cookie,
-  ciocolata: Candy,
+  vin: Wine,
+  spirtoase: Martini,
 };
 
 interface Props {

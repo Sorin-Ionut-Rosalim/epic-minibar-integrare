@@ -18,7 +18,7 @@ create table public.minibar_products (
   id text primary key default gen_random_uuid()::text,
   name text not null check (length(trim(name)) > 0),
   description text not null default '',
-  category text not null check (category in ('vinuri', 'bere', 'cafea-ceai', 'apa-sucuri', 'snacks', 'ciocolata')),
+  category text not null check (category in ('soft-drinks', 'bere', 'vin', 'spirtoase')),
   price_bani integer not null check (price_bani > 0),
   stock integer not null default 0 check (stock >= 0),
   low_stock_threshold integer not null default 3 check (low_stock_threshold >= 0),
