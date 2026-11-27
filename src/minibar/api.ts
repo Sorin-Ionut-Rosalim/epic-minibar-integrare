@@ -14,6 +14,8 @@ import type { Order, OrderStatus, Product, Settings } from './types';
 interface ProductRow {
   id: string;
   name: string;
+  name_en: string | null;
+  name_de: string | null;
   description: string;
   category: Product['category'];
   price_bani: number;
@@ -41,6 +43,8 @@ interface OrderRow {
 const toProduct = (r: ProductRow): Product => ({
   id: r.id,
   name: r.name,
+  nameEn: r.name_en ?? undefined,
+  nameDe: r.name_de ?? undefined,
   description: r.description,
   category: r.category,
   priceBani: r.price_bani,
@@ -80,6 +84,8 @@ export async function saveProduct(p: Product): Promise<void> {
     await supabase.from('minibar_products').upsert({
       id: p.id,
       name: p.name,
+      name_en: p.nameEn || null,
+      name_de: p.nameDe || null,
       description: p.description,
       category: p.category,
       price_bani: p.priceBani,
@@ -130,13 +136,25 @@ export async function saveSettings(s: Settings): Promise<void> {
 // Plata NETOPIA (funcțiile de server minibar-creare-plata și minibar-stare-comanda)
 // ---------------------------------------------------------------------------------------------------------
 
+// Eroare de la funcțiile de server: `message` e textul în română, `code` (dacă există) îl traduce pagina.
+// Fără răspuns de la server (fără internet), code = 'network'.
+export class MinibarError extends Error {
+  constructor(
+    message: string,
+    readonly code: string | null,
+    readonly params: Record<string, string> = {},
+  ) {
+    super(message);
+  }
+}
+
 async function callFunction<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (!error) return data as T;
-  // Mesajul pe înțelesul clientului vine de la server, în { error }.
   const context = (error as { context?: Response }).context;
   const payload = context && typeof context.json === 'function' ? await context.json().catch(() => null) : null;
-  throw new Error(payload?.error ?? 'Nu ne-am putut conecta. Verifică internetul și încearcă din nou.');
+  if (!payload?.error) throw new MinibarError('Nu ne-am putut conecta. Verifică internetul și încearcă din nou.', 'network');
+  throw new MinibarError(payload.error, typeof payload.code === 'string' ? payload.code : null, payload.params ?? {});
 }
 
 // Serverul rezervă produsele, creează comanda și cere plata la NETOPIA. Întoarce pagina de plată NETOPIA.
@@ -145,6 +163,7 @@ export async function startPayment(input: {
   room: string | null;
   email: string;
   returnUrl: string; // adresa minibarului în site; clientul revine pe …/plata
+  lang: 'ro' | 'en' | 'de'; // limba paginii de plată NETOPIA (germana nu există acolo: engleză)
 }): Promise<{ orderId: string; accessToken: string; paymentUrl: string }> {
   return callFunction('minibar-creare-plata', { ...input });
 }

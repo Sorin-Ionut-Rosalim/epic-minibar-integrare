@@ -133,7 +133,7 @@ const createRequest = (body: unknown, origin: string | null = ORIGIN) =>
 
 const validCart = {
   items: [{ productId: 'p1', quantity: 2 }],
-  room: 'Golden Room',
+  room: 'Camera 4',
   email: 'oaspete@exemplu.ro',
   returnUrl: `${ORIGIN}/minibar`,
 };
@@ -232,12 +232,21 @@ describe('creare-plata', () => {
     assert.equal(call.body.order.orderID, 'EB-00001-abcd1234');
     assert.equal(call.body.order.amount, 25);
     assert.equal(call.body.order.billing.email, 'oaspete@exemplu.ro');
-    assert.match(call.body.order.billing.details, /Golden Room/);
+    assert.match(call.body.order.billing.details, /Camera 4/);
     assert.equal(
       call.body.config.redirectUrl,
       `${ORIGIN}/minibar/plata?comanda=${data.orderId}&cheie=${data.accessToken}`,
     );
     assert.equal(db.orders.get(data.orderId)!.payment_id, '777');
+    assert.equal(call.body.config.language, 'ro');
+  });
+
+  test('pagina NETOPIA în limba clientului: engleză pentru en și de (germana nu există acolo)', async () => {
+    for (const [lang, expected] of [['en', 'en'], ['de', 'en'], ['ro', 'ro']]) {
+      const netopia = fakeNetopia({ status: 200, body: { payment: { paymentURL: 'https://secure.sandbox.netopia-payments.com/x' } } });
+      await handleCreatePayment(createRequest({ ...validCart, lang }), { config, db: fakeDb(), fetchFn: netopia.fetchFn });
+      assert.equal(netopia.calls[0].body.config.language, expected);
+    }
   });
 
   test('minibarul mutat la altă adresă: clientul revine sub aceeași adresă', async () => {
@@ -291,7 +300,11 @@ describe('creare-plata', () => {
     db.failNext = 'STOC_INSUFICIENT:Șampanie brut:1';
     const res = await handleCreatePayment(createRequest(validCart), { config, db });
     assert.equal(res.status, 409);
-    assert.equal((await res.json()).error, 'Stoc insuficient pentru „Șampanie brut” (au mai rămas 1).');
+    const data = await res.json();
+    assert.equal(data.error, 'Stoc insuficient pentru „Șampanie brut” (au mai rămas 1).');
+    // codul și valorile, ca pagina să traducă mesajul în limba aleasă
+    assert.equal(data.code, 'STOC_INSUFICIENT');
+    assert.deepEqual(data.params, { name: 'Șampanie brut', available: '1' });
   });
 });
 
@@ -369,7 +382,7 @@ describe('stare-comanda', () => {
 
   test('cu cheia corectă vede comanda; fără ea, nu', async () => {
     const db = fakeDb();
-    const order = await db.createPendingOrder([{ productId: 'p1', quantity: 2 }], 'Epic Suite', 'a@b.ro');
+    const order = await db.createPendingOrder([{ productId: 'p1', quantity: 2 }], 'Camera 2', 'a@b.ro');
 
     const ok = await handleOrderStatus(statusRequest({ comanda: order.id, cheie: order.access_token }), { config, db });
     assert.equal(ok.status, 200);

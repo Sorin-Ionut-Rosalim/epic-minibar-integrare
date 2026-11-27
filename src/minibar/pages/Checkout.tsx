@@ -1,5 +1,6 @@
 import { Lock, TriangleAlert } from 'lucide-react';
 import { NETOPIA_SANDBOX, PATHS, ROOMS } from '../config';
+import { roomLabel, useI18n } from '../i18n';
 import { formatLei } from '../lib/format';
 import type { OrderLine } from '../types';
 
@@ -21,6 +22,7 @@ interface Props {
 
 // Pasul de plată: sumarul, emailul (obligatoriu), camera (opțional) și bifele. Cardul se introduce la NETOPIA.
 export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, error, onChange, onSubmit }: Props) {
+  const { t } = useI18n();
   return (
     <form
       id={formId}
@@ -32,7 +34,7 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
     >
       <section aria-labelledby="mb-sumar">
         <h2 id="mb-sumar" className="mb-h2" style={{ marginBottom: 12 }}>
-          Comanda ta
+          {t('checkout.yourOrder')}
         </h2>
         <ul className="mb-card mb-lines">
           {lines.map((line) => (
@@ -45,7 +47,7 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
             </li>
           ))}
           <li className="mb-total">
-            <span>Total</span>
+            <span>{t('checkout.total')}</span>
             <span className="mb-gold mb-num">{formatLei(totalBani)}</span>
           </li>
         </ul>
@@ -53,17 +55,17 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
 
       <section aria-labelledby="mb-detalii" className="mb-stack">
         <h2 id="mb-detalii" className="mb-h2">
-          Detalii
+          {t('checkout.details')}
         </h2>
         <div>
           <label className="mb-label" htmlFor="mb-email">
-            Email pentru confirmare și chitanță
+            {t('checkout.email')}
           </label>
           <input
             id="mb-email"
             type="email"
             className="mb-field"
-            placeholder="nume@exemplu.ro"
+            placeholder={t('checkout.emailPlaceholder')}
             autoComplete="email"
             required
             maxLength={200}
@@ -73,7 +75,7 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
         </div>
         <div>
           <label className="mb-label" htmlFor="mb-room">
-            Camera ta (opțional)
+            {t('checkout.room')}
           </label>
           <select
             id="mb-room"
@@ -81,10 +83,10 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
             value={form.room}
             onChange={(e) => onChange({ ...form, room: e.target.value })}
           >
-            <option value="">Nu doresc să precizez</option>
+            <option value="">{t('checkout.noRoom')}</option>
             {ROOMS.map((room) => (
               <option key={room} value={room}>
-                {room}
+                {roomLabel(room, t)}
               </option>
             ))}
           </select>
@@ -93,21 +95,17 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
 
       <section aria-labelledby="mb-plata" className="mb-stack">
         <h2 id="mb-plata" className="mb-h2">
-          Plată cu cardul
+          {t('checkout.payByCard')}
         </h2>
         <div className="mb-note mb-note--plain">
           <Lock className="mb-icon" aria-hidden />
-          <p>
-            Plătești pe pagina securizată <strong>NETOPIA Payments</strong>, apoi revii automat aici. Datele cardului
-            le introduci doar la NETOPIA; noi nu le vedem.
-          </p>
+          <p>{t('checkout.netopia')}</p>
         </div>
         {NETOPIA_SANDBOX && (
           <div role="alert" className="mb-note mb-note--gold">
             <TriangleAlert className="mb-icon" aria-hidden />
             <p>
-              <strong>Mediu de test NETOPIA (sandbox).</strong> Nu se iau bani reali. Folosește cardurile de test
-              NETOPIA, nu un card adevărat.
+              <strong>{t('checkout.sandboxTitle')}</strong> {t('checkout.sandbox')}
             </p>
           </div>
         )}
@@ -116,13 +114,13 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
         <label className="mb-check">
           <input type="checkbox" required />
           <span>
-            Am citit și accept{' '}
+            {t('checkout.accept1')}{' '}
             <a className="mb-link" href={PATHS.termeni} target="_blank" rel="noopener">
-              Termenii și condițiile
+              {t('checkout.acceptTerms')}
             </a>{' '}
-            și{' '}
+            {t('checkout.acceptAnd')}{' '}
             <a className="mb-link" href={PATHS.confidentialitate} target="_blank" rel="noopener">
-              Politica de confidențialitate
+              {t('checkout.acceptPrivacy')}
             </a>
             .
           </span>
@@ -130,7 +128,7 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
         {hasAlcohol && (
           <label className="mb-check">
             <input type="checkbox" required />
-            <span>Confirm că am împlinit 18 ani (comanda conține băuturi alcoolice).</span>
+            <span>{t('checkout.adult')}</span>
           </label>
         )}
 
@@ -139,7 +137,7 @@ export default function Checkout({ formId, lines, hasAlcohol, totalBani, form, e
             {error}
           </p>
         )}
-        <p className="mb-small">Plata se face doar cu cardul. Tichetele de vacanță nu se pot folosi la minibar.</p>
+        <p className="mb-small">{t('checkout.cardOnly')}</p>
       </section>
     </form>
   );

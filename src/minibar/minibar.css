@@ -234,3 +234,10 @@
   .mb-root { background: #fff !important; }
   .mb-no-print { display: none !important; }
 }
+
+/* ---------- Selectorul de limbă (ca pe epicboutique.ro) ---------- */
+.mb-lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--mb-line); background: oklch(18% 0.01 60 / 0.6); }
+.mb-lang button { padding: 4px 8px; border: 0; border-radius: 999px; background: none; cursor: pointer; font-size: 11px; font-weight: 500; text-transform: uppercase; color: oklch(93% 0.025 80 / 0.75); }
+.mb-lang button:hover { color: var(--mb-cream); }
+.mb-lang button[aria-pressed='true'] { background: var(--mb-gold); color: var(--mb-bg); }
+.mb-topbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }

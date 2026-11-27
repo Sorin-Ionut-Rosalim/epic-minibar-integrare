@@ -1,9 +1,11 @@
 import { CircleX, LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { orderStatus } from '../api';
+import { MinibarError, orderStatus } from '../api';
 import { COMPANY } from '../company';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 import LegalFooter, { telHref } from '../components/LegalFooter';
 import { LOGO_URL, PATHS } from '../config';
+import { useI18n } from '../i18n';
 import type { Order } from '../types';
 import Confirmation from './Confirmation';
 
@@ -21,6 +23,7 @@ const GIVE_UP_MS = 10 * 60_000;
 export default function PaymentReturnPage() {
   const [state, setState] = useState<State>({ kind: 'verific' });
   const [slow, setSlow] = useState(false);
+  const { t } = useI18n();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -42,7 +45,7 @@ export default function PaymentReturnPage() {
         if (result.state === 'esuata') return setState({ kind: 'esuata' });
       } catch (error) {
         if (stopped) return;
-        if (error instanceof Error && error.message === 'Comanda nu a fost găsită.') return setState({ kind: 'nu-exista' });
+        if (error instanceof MinibarError && error.code === 'COMANDA_NEGASITA') return setState({ kind: 'nu-exista' });
         // altă eroare (ex. internet): mai încercăm
       }
       const elapsed = Date.now() - startedAt;
@@ -67,6 +70,7 @@ export default function PaymentReturnPage() {
   return (
     <div className="mb-root">
       <div className="mb-page">
+        <LanguageSwitcher />
         <header style={{ marginBottom: 32 }}>
           <img src={LOGO_URL} alt="Epic Boutique Sibiu" className="mb-logo" />
         </header>
@@ -74,20 +78,16 @@ export default function PaymentReturnPage() {
         {state.kind === 'verific' && (
           <div className="mb-stack mb-center" style={{ padding: '40px 0' }} role="status" aria-live="polite">
             <LoaderCircle className="mb-state-icon mb-spin" aria-hidden />
-            <h1 className="mb-h1">Se confirmă plata…</h1>
-            <p className="mb-lead">Nu închide pagina. De obicei durează doar câteva secunde.</p>
+            <h1 className="mb-h1">{t('return.checking')}</h1>
+            <p className="mb-lead">{t('return.wait')}</p>
             {slow && (
               <>
                 <p className="mb-lead">
-                  Confirmarea durează mai mult decât de obicei. Dacă banii ți-au fost luați și pagina nu se schimbă,
-                  sună-ne la {phoneLink}.
+                  {t('return.slow1')} {phoneLink}.
                 </p>
-                <p className="mb-lead">
-                  Dacă ai renunțat la plată, nu ți s-a luat niciun ban; comanda se anulează automat în cel mult 10
-                  minute.
-                </p>
+                <p className="mb-lead">{t('return.slow2')}</p>
                 <a className="mb-btn mb-btn--ghost" href={PATHS.home}>
-                  Înapoi la minibar
+                  {t('return.back')}
                 </a>
               </>
             )}
@@ -99,21 +99,23 @@ export default function PaymentReturnPage() {
         {state.kind === 'esuata' && (
           <div className="mb-stack mb-center" style={{ padding: '24px 0' }}>
             <CircleX className="mb-state-icon mb-state-icon--error" aria-hidden />
-            <h1 className="mb-h1">Plata nu a reușit</h1>
-            <p className="mb-lead">Nu ți s-a luat niciun ban; poți încerca din nou.</p>
-            <p className="mb-lead">Nu lua produse din minibar pentru această comandă.</p>
+            <h1 className="mb-h1">{t('return.failedTitle')}</h1>
+            <p className="mb-lead">{t('return.failed')}</p>
+            <p className="mb-lead">{t('return.failedNoTake')}</p>
             <a className="mb-btn mb-btn--gold" href={PATHS.home}>
-              Înapoi la minibar
+              {t('return.back')}
             </a>
           </div>
         )}
 
         {state.kind === 'nu-exista' && (
           <div className="mb-stack mb-center" style={{ padding: '24px 0' }}>
-            <h1 className="mb-h1">Comanda nu a fost găsită</h1>
-            <p className="mb-lead">Dacă ai plătit și ai ajuns aici, sună-ne la {phoneLink}.</p>
+            <h1 className="mb-h1">{t('return.notFoundTitle')}</h1>
+            <p className="mb-lead">
+              {t('return.notFound')} {phoneLink}.
+            </p>
             <a className="mb-btn mb-btn--gold" href={PATHS.home}>
-              Înapoi la minibar
+              {t('return.back')}
             </a>
           </div>
         )}

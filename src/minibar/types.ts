@@ -15,7 +15,9 @@ export const ALCOHOL_CATEGORIES: Category[] = ['bere', 'vin', 'spirtoase'];
 
 export interface Product {
   id: string;
-  name: string;
+  name: string; // în română; se folosește și pe comandă și la NETOPIA
+  nameEn?: string; // numele în engleză și germană, pentru pagina oaspetelui; lipsă = numele românesc
+  nameDe?: string;
   description: string;
   category: Category;
   priceBani: number; // prețul final, cu TVA inclus

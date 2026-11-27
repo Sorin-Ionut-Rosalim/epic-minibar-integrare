@@ -30,6 +30,11 @@ project). It touches nothing that already exists:
 | `supabase/minibar-produse-exemplu.sql` | the 17 products and prices from the Epic Minibar menu (starting stock is a placeholder) | yes, run once |
 | `dev/` | local Supabase + NETOPIA simulator, tests, test page | no |
 
+**Languages.** Guest pages (minibar, payment return, legal pages) are in RO / EN / DE, with the same ro·en·de switcher as
+the site header. The choice is shared with the site through `localStorage['epic-lang']`. Texts live in
+`src/minibar/i18n.ts` (legal texts in `pages/legal/LegalPages.tsx`); product names in EN/DE are optional fields in
+admin. The admin page stays in Romanian. NETOPIA's payment page opens in Romanian, or English for EN/DE guests.
+
 Pages: `/minibar` (guest), `/minibar/plata` (return from NETOPIA), `/minibar/admin`, `/minibar/qr` (printable
 poster), and the legal pages NETOPIA requires: `/minibar/termeni`, `/minibar/confidentialitate`,
 `/minibar/ridicare`, `/minibar/anulare-retur`, `/minibar/contact`.
@@ -162,6 +167,11 @@ Lovable). Nu atinge nimic din ce există:
 | `integrare/supabase-config.toml` | setările funcțiilor, pentru `supabase/config.toml` | da (se adaugă la final) |
 | `supabase/minibar-produse-exemplu.sql` | cele 17 produse și prețuri din meniul Epic Minibar (stocul de pornire e provizoriu) | da, se rulează o dată |
 | `dev/` | simulator Supabase + NETOPIA, teste, pagină de test | nu |
+
+**Limbi.** Paginile oaspetelui (minibar, întoarcerea de la plată, paginile legale) sunt în RO / EN / DE, cu același
+selector ro·en·de ca în antetul site-ului. Alegerea e comună cu site-ul, prin `localStorage['epic-lang']`. Textele sunt în
+`src/minibar/i18n.ts` (cele legale în `pages/legal/LegalPages.tsx`); numele produselor în EN/DE sunt câmpuri opționale
+în admin. Pagina de admin rămâne în română. Pagina de plată NETOPIA se deschide în română, sau în engleză pentru EN/DE.
 
 Pagini: `/minibar` (oaspete), `/minibar/plata` (întoarcerea de la NETOPIA), `/minibar/admin`, `/minibar/qr`
 (afișul de printat) și paginile legale cerute de NETOPIA: `/minibar/termeni`, `/minibar/confidentialitate`,

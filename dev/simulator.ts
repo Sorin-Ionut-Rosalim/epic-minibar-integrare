@@ -175,7 +175,7 @@ async function asUser<T>(req: Request, work: (tx: Transaction) => Promise<T>): P
   });
 }
 
-const PRODUCT_COLUMNS = ['id', 'name', 'description', 'category', 'price_bani', 'vat_percent', 'stock', 'low_stock_threshold', 'active', 'image_url'];
+const PRODUCT_COLUMNS = ['id', 'name', 'name_en', 'name_de', 'description', 'category', 'price_bani', 'vat_percent', 'stock', 'low_stock_threshold', 'active', 'image_url'];
 
 async function restApi(req: Request, url: URL, cors: Record<string, string>): Promise<Response> {
   const table = url.pathname.replace('/rest/v1/', '');

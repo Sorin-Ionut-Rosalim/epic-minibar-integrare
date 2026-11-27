@@ -31,6 +31,7 @@ export interface StartInput {
   posSignature: string;
   notifyUrl: string;
   redirectUrl: string;
+  language?: 'ro' | 'en'; // limba paginii de plată NETOPIA (implicit română)
   orderId: string; // unic pentru fiecare încercare de plată
   description: string;
   amountBani: number;
@@ -50,7 +51,7 @@ export function buildStartRequest(input: StartInput) {
       notifyUrl: input.notifyUrl,
       redirectUrl: input.redirectUrl,
       cancelUrl: input.redirectUrl,
-      language: 'RO',
+      language: input.language ?? 'ro',
     },
     payment: {
       instrument: { type: 'card' },

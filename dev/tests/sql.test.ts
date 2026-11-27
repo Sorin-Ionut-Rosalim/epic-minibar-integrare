@@ -50,7 +50,7 @@ async function call(fn: string, ...args: unknown[]) {
 describe('create_pending_order', () => {
   test('rezervă stocul și ia prețurile din baza de date', async () => {
     const before = await stock('p11');
-    const order = await createOrder([{ productId: 'p11', quantity: 2, unitPriceBani: 1 }], 'Golden Room');
+    const order = await createOrder([{ productId: 'p11', quantity: 2, unitPriceBani: 1 }], 'Camera 4');
 
     assert.equal(order.status, 'in_asteptare');
     assert.equal(order.number, 'EB-00001');

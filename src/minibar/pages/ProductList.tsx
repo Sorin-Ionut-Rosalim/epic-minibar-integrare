@@ -1,5 +1,6 @@
 import { Beer, GlassWater, Martini, Minus, Plus, Wine, type LucideIcon } from 'lucide-react';
 import { MAX_PER_PRODUCT } from '../config';
+import { categoryKey, productName, useI18n } from '../i18n';
 import { formatLei } from '../lib/format';
 import { CATEGORIES, type Cart, type Category, type Product } from '../types';
 
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export default function ProductList({ products, cart, onChange }: Props) {
+  const { t } = useI18n();
   return (
     <div>
       {CATEGORIES.map((category) => {
@@ -25,7 +27,7 @@ export default function ProductList({ products, cart, onChange }: Props) {
         return (
           <section key={category.id} className="mb-category" aria-labelledby={`mb-cat-${category.id}`}>
             <h2 id={`mb-cat-${category.id}`} className="mb-h2">
-              {category.label}
+              {t(categoryKey(category.id))}
             </h2>
             <ul className="mb-products">
               {items.map((product) => (
@@ -46,6 +48,8 @@ export default function ProductList({ products, cart, onChange }: Props) {
 
 function ProductRow(props: { product: Product; quantity: number; onChange: (quantity: number) => void }) {
   const { product, quantity, onChange } = props;
+  const { lang, t } = useI18n();
+  const name = productName(product, lang);
   const Icon = CATEGORY_ICON[product.category];
   const soldOut = product.stock <= 0;
 
@@ -58,13 +62,13 @@ function ProductRow(props: { product: Product; quantity: number; onChange: (quan
 
       <div className="mb-product-body">
         <div>
-          <h3 className="mb-h3">{product.name}</h3>
+          <h3 className="mb-h3">{name}</h3>
           <p className="mb-product-desc">{product.description}</p>
         </div>
         <div className="mb-between">
           <span className="mb-price">{formatLei(product.priceBani)}</span>
           {soldOut ? (
-            <span className="mb-soldout">Stoc epuizat</span>
+            <span className="mb-soldout">{t('product.soldOut')}</span>
           ) : (
             <div className="mb-qty">
               <button
@@ -72,7 +76,7 @@ function ProductRow(props: { product: Product; quantity: number; onChange: (quan
                 className="mb-round"
                 onClick={() => onChange(quantity - 1)}
                 disabled={quantity === 0}
-                aria-label={`Scade cantitatea pentru ${product.name}`}
+                aria-label={t('product.less', { name })}
               >
                 <Minus className="mb-icon" aria-hidden />
               </button>
@@ -84,7 +88,7 @@ function ProductRow(props: { product: Product; quantity: number; onChange: (quan
                 className="mb-round mb-round--gold"
                 onClick={() => onChange(quantity + 1)}
                 disabled={quantity >= Math.min(product.stock, MAX_PER_PRODUCT)}
-                aria-label={`Adaugă ${product.name}`}
+                aria-label={t('product.add', { name })}
               >
                 <Plus className="mb-icon" aria-hidden />
               </button>

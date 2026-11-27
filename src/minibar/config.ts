@@ -18,7 +18,8 @@ export const PATHS = {
 // Logo-ul hotelului, inclus în modul (copia celui de pe site): fără cereri spre alte domenii.
 export { default as LOGO_URL } from './assets/logo.svg';
 
-export const ROOMS = ['Jungle Room', 'Epic Suite', 'Brick Room', 'Golden Room', 'Vanilla Room', 'Lagoon Suite'];
+// Camerele, cum se salvează pe comandă (pe pagină se traduc: Room 1, Zimmer 1). Câmpul rămâne opțional.
+export const ROOMS = ['Camera 1', 'Camera 2', 'Camera 3', 'Camera 4', 'Camera 5', 'Camera 6'];
 
 // Același plafon ca pe server (minibar_create_pending_order).
 export const MAX_PER_PRODUCT = 10;

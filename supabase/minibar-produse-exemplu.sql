@@ -23,3 +23,9 @@ values
   ('p15', 'Vodka', '200 ml', 'spirtoase', 5000, 21, 3, 1, 15),
   ('p16', 'Whiskey', '200 ml', 'spirtoase', 5000, 21, 2, 1, 16),
   ('p17', 'Jägermeister', '200 ml', 'spirtoase', 5000, 21, 3, 1, 17);
+
+-- Numele în engleză și germană, doar unde diferă de cel românesc (mărcile rămân la fel).
+update public.minibar_products set name_en = 'Still water', name_de = 'Stilles Wasser' where id = 'p1';
+update public.minibar_products set name_en = 'Sparkling water', name_de = 'Mineralwasser' where id = 'p2';
+update public.minibar_products set name_en = 'Jidvei Tezaur white', name_de = 'Jidvei Tezaur weiß' where id = 'p12';
+update public.minibar_products set name_en = 'Purcari red', name_de = 'Purcari rot' where id = 'p14';

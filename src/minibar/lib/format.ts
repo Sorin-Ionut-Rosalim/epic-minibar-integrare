@@ -1,5 +1,4 @@
 const leiFormat = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dateTimeFormat = new Intl.DateTimeFormat('ro-RO', { dateStyle: 'medium', timeStyle: 'short' });
 
 // 1250 → "12,50 lei"
 export function formatLei(bani: number): string {
@@ -18,8 +17,9 @@ export function parseLei(text: string): number | null {
   return Math.round(value * 100);
 }
 
-export function formatDateTime(iso: string): string {
-  return dateTimeFormat.format(new Date(iso));
+// `locale`: limba paginii (ro-RO, en-GB, de-DE); adminul folosește româna.
+export function formatDateTime(iso: string, locale = 'ro-RO'): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
 // Ziua în ora locală, "2026-11-10". Luna e primele 7 caractere.

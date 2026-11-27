@@ -15,7 +15,7 @@ tX2aJkqp4PV3o5kI4bqHq/MS7HVJ7yxtj/p8kawlVYipGsQj3ypgltQ3bnYV/LRq
 -----END PUBLIC KEY-----
 `;
 
-export const ROOMS = ['Jungle Room', 'Epic Suite', 'Brick Room', 'Golden Room', 'Vanilla Room', 'Lagoon Suite'];
+export const ROOMS = ['Camera 1', 'Camera 2', 'Camera 3', 'Camera 4', 'Camera 5', 'Camera 6'];
 
 // Datele de facturare trimise la NETOPIA. Oaspetele dă doar emailul (decizie din 2026-11-21);
 // restul sunt datele hotelului, până confirmă NETOPIA ce câmpuri sunt cu adevărat obligatorii.

@@ -31,4 +31,4 @@ export const COMPANY = {
 } as const;
 
 // Data ultimei actualizări a textelor legale. Se schimbă la orice modificare de conținut.
-export const LEGAL_UPDATED = '21 noiembrie 2026';
+export const LEGAL_UPDATED = { ro: '27 noiembrie 2026', en: '27 November 2026', de: '27. November 2026' };

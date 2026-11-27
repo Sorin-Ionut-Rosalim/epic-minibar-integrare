@@ -1,7 +1,8 @@
 // POST /functions/v1/minibar-creare-plata — pornește o plată NETOPIA pentru coșul clientului.
 //
-// Primește: { items: [{productId, quantity}], room, email, returnUrl }
+// Primește: { items: [{productId, quantity}], room, email, returnUrl, lang? ('ro' | 'en' | 'de') }
 // Întoarce:  { orderId, accessToken, paymentUrl }; browserul trimite apoi clientul la paymentUrl.
+// La eroare: { error, code?, params? }; `error` e mesajul în română, `code` îl traduce pagina în limba aleasă.
 //
 // Pașii: verifică datele → rezervă stocul și creează comanda „in_asteptare” (prețurile din baza de date)
 // → cere plata la NETOPIA → dacă NETOPIA refuză, comanda devine „esuata” și stocul se eliberează.
@@ -48,7 +49,7 @@ export async function handleCreatePayment(req: Request, deps: Deps): Promise<Res
   if (origin === null || !config.allowedOrigins.includes(origin)) return reply({ error: 'Origine nepermisă.' }, 403);
 
   // --- Datele primite
-  let body: { items?: unknown; room?: unknown; email?: unknown; returnUrl?: unknown };
+  let body: { items?: unknown; room?: unknown; email?: unknown; returnUrl?: unknown; lang?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -67,14 +68,14 @@ export async function handleCreatePayment(req: Request, deps: Deps): Promise<Res
         i.quantity >= 1 &&
         i.quantity <= 10,
     );
-  if (!validItems) return reply({ error: 'Coșul nu este valid.' }, 400);
+  if (!validItems) return reply({ error: 'Coșul nu este valid.', code: 'COS_INVALID' }, 400);
 
   const email = typeof body.email === 'string' ? body.email.trim() : '';
-  if (!EMAIL_RE.test(email) || email.length > 200) return reply({ error: 'Adresa de email nu este validă.' }, 400);
+  if (!EMAIL_RE.test(email) || email.length > 200) return reply({ error: 'Adresa de email nu este validă.', code: 'EMAIL_INVALID' }, 400);
 
   const room = body.room === null || body.room === undefined || body.room === '' ? null : body.room;
   if (room !== null && (typeof room !== 'string' || !ROOMS.includes(room))) {
-    return reply({ error: 'Camera nu este validă.' }, 400);
+    return reply({ error: 'Camera nu este validă.', code: 'CAMERA_INVALIDA' }, 400);
   }
 
   // Clientul revine pe aceeași adresă de pe care a pornit plata (și doar pe una permisă).
@@ -99,7 +100,9 @@ export async function handleCreatePayment(req: Request, deps: Deps): Promise<Res
     const known = /^(COS_GOL|CANTITATE_INVALIDA|PRODUS_INDISPONIBIL|STOC_INSUFICIENT|PREA_MULTE_PLATI_IN_CURS)/.test(message);
     const busy = message.startsWith('PREA_MULTE_PLATI_IN_CURS');
     if (!known) console.error('minibar_create_pending_order:', message);
-    return reply({ error: customerMessage(message) }, busy ? 429 : known ? 409 : 500);
+    const [code, name = '', available = ''] = message.split(':');
+    const details = known ? { code, params: { name, available } } : {};
+    return reply({ error: customerMessage(message), ...details }, busy ? 429 : known ? 409 : 500);
   }
 
   // --- Plata la NETOPIA
@@ -112,6 +115,7 @@ export async function handleCreatePayment(req: Request, deps: Deps): Promise<Res
     posSignature: config.posSignature,
     notifyUrl: config.notifyUrl,
     redirectUrl: redirectUrl.href,
+    language: body.lang === 'ro' || body.lang === undefined ? 'ro' : 'en', // pagina NETOPIA: română sau engleză
     orderId: order.provider_order_id,
     description: `Minibar Epic Boutique, comanda ${order.number}`,
     amountBani: order.total_bani,
@@ -136,7 +140,7 @@ export async function handleCreatePayment(req: Request, deps: Deps): Promise<Res
     } catch (error) {
       console.error('mark_order_failed:', error);
     }
-    return reply({ error: 'Plata nu a putut fi pornită. Te rugăm să încerci din nou.' }, 502);
+    return reply({ error: 'Plata nu a putut fi pornită. Te rugăm să încerci din nou.', code: 'PLATA_NEPORNITA' }, 502);
   }
 
   try {

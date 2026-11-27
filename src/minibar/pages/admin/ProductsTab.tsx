@@ -150,6 +150,8 @@ export default function ProductsTab({ products, lowStock, onChanged }: Props) {
 function ProductForm(props: { product: Product | null; onCancel: () => void; onSaved: () => void }) {
   const { product, onCancel, onSaved } = props;
   const [name, setName] = useState(product?.name ?? '');
+  const [nameEn, setNameEn] = useState(product?.nameEn ?? '');
+  const [nameDe, setNameDe] = useState(product?.nameDe ?? '');
   const [description, setDescription] = useState(product?.description ?? '');
   const [category, setCategory] = useState<Category>(product?.category ?? 'soft-drinks');
   const [price, setPrice] = useState(product ? baniToInput(product.priceBani) : '');
@@ -173,6 +175,8 @@ function ProductForm(props: { product: Product | null; onCancel: () => void; onS
       await saveProduct({
         id: product?.id ?? newId(),
         name: name.trim(),
+        nameEn: nameEn.trim() || undefined,
+        nameDe: nameDe.trim() || undefined,
         description: description.trim(),
         category,
         priceBani,
@@ -203,6 +207,14 @@ function ProductForm(props: { product: Product | null; onCancel: () => void; onS
               <option key={c.id} value={c.id}>{c.label}</option>
             ))}
           </select>
+        </div>
+        <div>
+          <label className="mb-label" htmlFor="mb-p-name-en">Nume în engleză (opțional)</label>
+          <input id="mb-p-name-en" className="mb-field" maxLength={120} placeholder={name} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+        </div>
+        <div>
+          <label className="mb-label" htmlFor="mb-p-name-de">Nume în germană (opțional)</label>
+          <input id="mb-p-name-de" className="mb-field" maxLength={120} placeholder={name} value={nameDe} onChange={(e) => setNameDe(e.target.value)} />
         </div>
         <div className="mb-span-2">
           <label className="mb-label" htmlFor="mb-p-description">Descriere</label>

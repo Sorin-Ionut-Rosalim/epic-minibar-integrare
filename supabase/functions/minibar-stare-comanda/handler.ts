@@ -31,7 +31,7 @@ export async function handleOrderStatus(req: Request, deps: Deps): Promise<Respo
   }
   const orderId = String(body.comanda ?? '');
   const accessToken = String(body.cheie ?? '');
-  if (!UUID_RE.test(orderId) || !UUID_RE.test(accessToken)) return reply({ error: 'Comanda nu a fost găsită.' }, 404);
+  if (!UUID_RE.test(orderId) || !UUID_RE.test(accessToken)) return reply({ error: 'Comanda nu a fost găsită.', code: 'COMANDA_NEGASITA' }, 404);
 
   try {
     await db.expirePending();
@@ -40,7 +40,7 @@ export async function handleOrderStatus(req: Request, deps: Deps): Promise<Respo
   }
 
   const order = await db.getOrderForCustomer(orderId, accessToken);
-  if (!order) return reply({ error: 'Comanda nu a fost găsită.' }, 404);
+  if (!order) return reply({ error: 'Comanda nu a fost găsită.', code: 'COMANDA_NEGASITA' }, 404);
 
   return reply({
     order: {
