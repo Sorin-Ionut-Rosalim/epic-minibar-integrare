@@ -56,7 +56,10 @@ export function loadConfig(env: (name: string) => string | undefined): ServerCon
     apiKey: required('MINIBAR_NETOPIA_API_KEY'),
     posSignature: required('MINIBAR_NETOPIA_POS_SIGNATURE'),
     publicKeyPem: env('MINIBAR_NETOPIA_PUBLIC_KEY') ?? NETOPIA_PUBLIC_KEY_DEFAULT,
-    notifyUrl: `${required('SUPABASE_URL')}/functions/v1/minibar-notificare-netopia`,
+    // MINIBAR_NOTIFY_URL doar la testul cu Supabase local: adresa publică (tunel) la care NETOPIA trimite
+    // notificarea. Pe un proiect Supabase obișnuit nu se pune: adresa se formează singură.
+    notifyUrl:
+      env('MINIBAR_NOTIFY_URL') || `${required('SUPABASE_URL')}/functions/v1/minibar-notificare-netopia`,
     allowedOrigins: required('MINIBAR_ALLOWED_ORIGINS')
       .split(',')
       .map((o) => o.trim().replace(/\/$/, ''))

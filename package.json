@@ -7,7 +7,8 @@
     "dev": "vite",
     "simulator": "node dev/simulator.ts",
     "test": "node --test \"dev/tests/*.test.ts\"",
-    "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json"
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
+    "dev:supabase": "vite --port 5187 --mode supabase"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

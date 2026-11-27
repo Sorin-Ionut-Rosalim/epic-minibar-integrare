@@ -131,6 +131,10 @@ npm run dev         # terminal 2: http://localhost:5186/minibar
 Admin in the simulator: `http://localhost:5186/minibar/admin`, `admin@minibar.test` / `simulare-admin`.
 Orders, stock and notifications: `http://localhost:54321/simulare/stare`.
 
+**With real NETOPIA sandbox:** `npx supabase start` (local Supabase on ports 552xx, menu included), keys in
+`supabase/functions/.env` (git-ignored), `npm run dev:supabase` → `http://localhost:5187/minibar`. NETOPIA must reach the
+notification URL, so expose only that path through a tunnel (e.g. Tailscale Funnel) and set `MINIBAR_NOTIFY_URL`.
+
 ---
 
 ## Română
@@ -257,3 +261,7 @@ npm run dev         # terminalul 2: http://localhost:5186/minibar
 
 Adminul în simulator: `http://localhost:5186/minibar/admin`, `admin@minibar.test` / `simulare-admin`.
 Comenzi, stoc și notificări: `http://localhost:54321/simulare/stare`.
+
+**Cu NETOPIA sandbox real:** `npx supabase start` (Supabase local pe porturile 552xx, cu meniul), cheile în
+`supabase/functions/.env` (exclus din git), `npm run dev:supabase` → `http://localhost:5187/minibar`. NETOPIA trebuie să
+ajungă la adresa de notificare, deci doar ea se expune printr-un tunel (ex. Tailscale Funnel), cu `MINIBAR_NOTIFY_URL`.

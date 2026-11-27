@@ -3,3 +3,6 @@ dist
 .env.local
 .env.*.local
 supabase/.temp
+supabase/functions/.env
+supabase/.branches
+supabase/netopia/
