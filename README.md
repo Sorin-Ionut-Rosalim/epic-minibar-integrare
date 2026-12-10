@@ -1,223 +1,94 @@
 # Epic Boutique Sibiu — Minibar (NETOPIA)
 
-**[English](#english) · [Română](#română)**
-
----
-
-## English
-
-A self-service minibar page for **epicboutique.ro**. The guest scans a QR code, picks products, pays by card on
-the **NETOPIA Payments** page and takes the products from the minibar. The hotel gets an admin page (orders,
-stock, products, sales report, CSV export).
-
-It is a **drop-in module** for the existing site (React + TanStack Router + Tailwind + Supabase, a Lovable
-project). It touches nothing that already exists:
-
-- UI with its **own CSS**, every class prefixed `mb-` (no Tailwind, no clash with the site theme);
-- database tables and functions prefixed **`minibar_`**, server functions prefixed **`minibar-`**,
-  secrets prefixed **`MINIBAR_`**;
-- every page lives under **`/minibar`**.
-
-### What's inside
-
-| Path | What it is | Copy into the site |
-| --- | --- | --- |
-| `src/minibar/` | pages, styles, Supabase access | yes → `src/minibar/` |
-| `integrare/routes/` | one TanStack route file per page | yes → `src/routes/` |
-| `supabase/migrations/` | tables, access rules (RLS), stock and payment functions | yes |
-| `supabase/functions/` | server functions: start payment, NETOPIA notification, order status | yes |
-| `integrare/supabase-config.toml` | function settings for `supabase/config.toml` | yes (append) |
-| `supabase/minibar-produse-exemplu.sql` | the 17 products and prices from the Epic Minibar menu (starting stock is a placeholder) | yes, run once |
-| `dev/` | local Supabase + NETOPIA simulator, tests, test page | no |
-
-**Languages.** Guest pages (minibar, payment return, legal pages) are in RO / EN / DE, with the same ro·en·de switcher as
-the site header. The choice is shared with the site through `localStorage['epic-lang']`. Texts live in
-`src/minibar/i18n.ts` (legal texts in `pages/legal/LegalPages.tsx`); product names in EN/DE are optional fields in
-admin. The admin page stays in Romanian. NETOPIA's payment page opens in Romanian, or English for EN/DE guests.
-
-Pages: `/minibar` (guest), `/minibar/plata` (return from NETOPIA), `/minibar/admin`, `/minibar/qr` (printable
-poster), and the legal pages NETOPIA requires: `/minibar/termeni`, `/minibar/confidentialitate`,
-`/minibar/ridicare`, `/minibar/anulare-retur`, `/minibar/contact`.
-
-### ✅ Integration checklist
-
-- [ ] **1. Files** — copy `src/minibar/` to `src/minibar/` and the files in `integrare/routes/` to `src/routes/`.
-- [ ] **2. Supabase client** — replace the content of `src/minibar/supabase.ts` with one line, so the module
-      uses the site's client:
-      ```ts
-      export { supabase } from '@/integrations/supabase/client';
-      ```
-- [ ] **3. Package** — `npm i qrcode.react` (`@supabase/supabase-js`, `lucide-react` and `react` are already in a
-      Lovable project).
-- [ ] **4. Database** — copy `supabase/migrations/*.sql` into the project and run `npx supabase db push`
-      (or paste them, in order, into the SQL Editor). The second migration schedules the automatic expiry of
-      unpaid orders (pg_cron).
-- [ ] **5. Server functions** — copy `supabase/functions/minibar-*` and `supabase/functions/_minibar`, append
-      `integrare/supabase-config.toml` to `supabase/config.toml`, then `npx supabase functions deploy`.
-- [ ] **6. Admin account** — Supabase → *Authentication → Users → Add user* (email + password), then in the
-      SQL Editor:
-      ```sql
-      insert into public.minibar_admins (user_id) select id from auth.users where email = '<email>';
-      ```
-      Only accounts listed in `minibar_admins` can see orders.
-- [ ] **7. Products** — run `supabase/minibar-produse-exemplu.sql` once (the menu), then set the real stock in `/minibar/admin`.
-- [ ] **8. Check** — open `/minibar`, `/minibar/admin` and `/minibar/qr` in the site.
-
-### ✅ Turn on NETOPIA (once the account exists)
-
-- [ ] **1. Keys** — from the NETOPIA admin panel: the API key (*Profile → Security*) and the point-of-sale
-      signature (*Points of sale*).
-- [ ] **2. Secrets** — in Supabase, **not in code**:
-      ```bash
-      npx supabase secrets set MINIBAR_NETOPIA_ENV=sandbox MINIBAR_NETOPIA_API_KEY=<key> MINIBAR_NETOPIA_POS_SIGNATURE=<signature> MINIBAR_ALLOWED_ORIGINS=https://epicboutique.ro
-      ```
-      `MINIBAR_ALLOWED_ORIGINS` = the site addresses the minibar is opened from, comma-separated (add the Lovable
-      preview address for testing).
-- [ ] **3. Sandbox test** — pay with the NETOPIA test cards: approved, declined, 3D Secure.
-- [ ] **4. Live** — `MINIBAR_NETOPIA_ENV=live` with the live API key, and `VITE_MINIBAR_NETOPIA_SANDBOX=false` in
-      the site's build variables (removes the "test environment" notice).
-
-Nothing else to configure: the notification address (`…/functions/v1/minibar-notificare-netopia`) is sent to
-NETOPIA with every payment. Set `MINIBAR_NETOPIA_PUBLIC_KEY` only if NETOPIA gives a notification public key
-different from the one in `supabase/functions/_minibar/config.ts`.
-
-### ✅ Before launch
-
-- [ ] Real company data in `src/minibar/company.ts` (fields marked `mock`).
-- [ ] Legal texts reviewed by a lawyer, then remove the "Text model" notice in
-      `src/minibar/pages/legal/LegalLayout.tsx`.
-- [ ] Fiscal receipt (cash register receipt or e-invoice) agreed with the accountant — **not implemented**.
-- [ ] Official logos (NETOPIA, Visa, Mastercard, ANPC pictogram) instead of the text badges in
-      `src/minibar/components/LegalFooter.tsx`.
-- [ ] Security headers on the site's hosting: `Content-Security-Policy` (with `frame-ancestors 'none'`),
-      `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- [ ] Supabase Auth: public sign-up off, unless the site needs it.
-- [ ] Print the QR poster from `/minibar/qr` and stick it on the minibar.
-
-### ✅ VAT (when the company becomes a VAT payer)
-
-- [ ] Check each product's VAT rate in `/minibar/admin` → *Stoc & produse* (proposed: 11% water, 21% the rest; confirm with the accountant).
-- [ ] On the first day as a VAT payer: `/minibar/admin` → *Raport* → *TVA* → tick **Firmă plătitoare de TVA** → *Salvează*.
-      New orders then carry VAT at each product's rate; prices stay the same (VAT included); older orders are unchanged.
-      The report shows the collected VAT and the CSV export has a VAT column.
-
-### ❓ Ask NETOPIA
-
-- [ ] Which billing fields are mandatory (the guest gives only an email; the rest is filled with the hotel's data
-      in `supabase/functions/_minibar/config.ts`; the postal code there is a placeholder).
-- [ ] Whether alcohol is accepted for an unattended sale.
-- [ ] Whether the notification public key is the same in sandbox and live.
-- [ ] Whether a notification is sent when the guest abandons the payment (otherwise the order expires after 10
-      minutes).
-
-### How a payment works
-
-1. "Plătește" → `minibar-creare-plata`: prices come from the database, stock is reserved, an order is created as
-   `in_asteptare` and a payment is requested from NETOPIA (no card data). The answer is the NETOPIA payment page.
-2. The guest enters the card **on the NETOPIA page** (3D Secure included).
-3. NETOPIA posts the result to `minibar-notificare-netopia`, signed (JWT, RS512). The function checks the
-   signature, the point of sale, the payload hash and the exact amount in RON, then marks the order
-   `platita` or `esuata`.
-4. The guest returns to `/minibar/plata`, which polls `minibar-stare-comanda` until it sees the result.
-
-Unpaid orders expire after 10 minutes and release their stock. Limits: max. 10 units per product, max. 10
-payments in progress at the same time.
-
-### Local test (no accounts needed)
-
-```bash
-npm install
-npm test            # 34 tests: SQL functions (PGlite) and server functions with a simulated NETOPIA
-npm run check       # type check
-npm run simulator   # terminal 1: simulated Supabase + NETOPIA, http://localhost:54321
-npm run dev         # terminal 2: http://localhost:5186/minibar
-```
-
-Admin in the simulator: `http://localhost:5186/minibar/admin`, `admin@minibar.test` / `simulare-admin`.
-Orders, stock and notifications: `http://localhost:54321/simulare/stare`.
-
-**With real NETOPIA sandbox:** `npx supabase start` (local Supabase on ports 552xx, menu included), keys in
-`supabase/functions/.env` (git-ignored), `npm run dev:supabase` → `http://localhost:5187/minibar`. NETOPIA must reach the
-notification URL, so expose only that path through a tunnel (e.g. Tailscale Funnel) and set `MINIBAR_NOTIFY_URL`.
+**[Română](#română) · [English](#english)**
 
 ---
 
 ## Română
 
-Pagină de minibar self-service pentru **epicboutique.ro**. Oaspetele scanează un cod QR, alege produsele,
-plătește cu cardul pe pagina **NETOPIA Payments** și ia produsele din minibar. Hotelul are o pagină de
-administrare (comenzi, stoc, produse, raport de vânzări, export CSV).
+Minibar self-service pentru **Epic Boutique Sibiu**. Oaspetele scanează codul QR, alege produsele, plătește cu
+cardul pe pagina **NETOPIA Payments** și ia produsele din minibar. Hotelul are o pagină de administrare (comenzi,
+stoc, produse, raport de vânzări, export CSV).
 
-Este un **modul care se adaugă** în site-ul existent (React + TanStack Router + Tailwind + Supabase, proiect
-Lovable). Nu atinge nimic din ce există:
+Minibarul e o **aplicație separată, pe subdomeniul lui** (ex. `https://minibar.epicboutique.ro`). Nu atinge site-ul
+principal și nici baza lui de date:
 
-- interfață cu **CSS propriu**, toate clasele cu prefixul `mb-` (fără Tailwind, nu se amestecă cu tema site-ului);
-- tabelele și funcțiile din baza de date au prefixul **`minibar_`**, funcțiile de server **`minibar-`**,
-  secretele **`MINIBAR_`**;
-- toate paginile stau sub **`/minibar`**.
+- **pagina** = fișiere statice (HTML, JS, CSS), urcate prin FTP în folderul subdomeniului de pe cPanel; fără PHP;
+- **baza de date și funcțiile de server** = un proiect **Supabase** separat, doar al minibarului.
 
 ### Ce conține
 
-| Cale | Ce este | Se copiază în site |
-| --- | --- | --- |
-| `src/minibar/` | paginile, stilurile, accesul la Supabase | da → `src/minibar/` |
-| `integrare/routes/` | câte un fișier de rută TanStack pe pagină | da → `src/routes/` |
-| `supabase/migrations/` | tabelele, regulile de acces (RLS), funcțiile de stoc și plată | da |
-| `supabase/functions/` | funcțiile de server: pornirea plății, notificarea NETOPIA, starea comenzii | da |
-| `integrare/supabase-config.toml` | setările funcțiilor, pentru `supabase/config.toml` | da (se adaugă la final) |
-| `supabase/minibar-produse-exemplu.sql` | cele 17 produse și prețuri din meniul Epic Minibar (stocul de pornire e provizoriu) | da, se rulează o dată |
-| `dev/` | simulator Supabase + NETOPIA, teste, pagină de test | nu |
+| Cale | Ce este |
+| --- | --- |
+| `app/` | aplicația de pe subdomeniu: pune paginile pe adrese; `app/public/.htaccess` = setările pentru cPanel |
+| `src/minibar/` | paginile, stilurile, traducerile, accesul la Supabase |
+| `supabase/migrations/` | tabelele, regulile de acces (RLS), funcțiile de stoc și plată |
+| `supabase/functions/` | funcțiile de server: pornirea plății, notificarea NETOPIA, starea comenzii |
+| `supabase/minibar-produse-exemplu.sql` | cele 17 produse și prețuri din meniu |
+| `dev/` | simulator Supabase + NETOPIA și teste |
 
-**Limbi.** Paginile oaspetelui (minibar, întoarcerea de la plată, paginile legale) sunt în RO / EN / DE, cu același
-selector ro·en·de ca în antetul site-ului. Alegerea e comună cu site-ul, prin `localStorage['epic-lang']`. Textele sunt în
-`src/minibar/i18n.ts` (cele legale în `pages/legal/LegalPages.tsx`); numele produselor în EN/DE sunt câmpuri opționale
-în admin. Pagina de admin rămâne în română. Pagina de plată NETOPIA se deschide în română, sau în engleză pentru EN/DE.
+Pagini: `/` (oaspete), `/plata` (întoarcerea de la NETOPIA), `/admin`, `/qr` (afișul de printat) și paginile legale
+cerute de NETOPIA: `/termeni`, `/confidentialitate`, `/ridicare`, `/anulare-retur`, `/contact`.
 
-Pagini: `/minibar` (oaspete), `/minibar/plata` (întoarcerea de la NETOPIA), `/minibar/admin`, `/minibar/qr`
-(afișul de printat) și paginile legale cerute de NETOPIA: `/minibar/termeni`, `/minibar/confidentialitate`,
-`/minibar/ridicare`, `/minibar/anulare-retur`, `/minibar/contact`.
+**Limbi.** Paginile oaspetelui sunt în RO / EN / DE, cu selectorul ro·en·de ca pe epicboutique.ro. Limba se alege
+din adresă (`?lang=en`, pentru linkul de pe site-ul principal), apoi din alegerea de data trecută, apoi din limba
+telefonului. Textele sunt în `src/minibar/i18n.ts` (cele legale în `pages/legal/LegalPages.tsx`); numele produselor în
+EN/DE sunt câmpuri opționale în admin. Adminul e în română. Pagina NETOPIA se deschide în română sau engleză.
 
-### ✅ Pași de integrare
+### ✅ 1. De la cel care administrează cPanel-ul
 
-- [ ] **1. Fișierele** — copiază `src/minibar/` în `src/minibar/` și fișierele din `integrare/routes/` în
-      `src/routes/`.
-- [ ] **2. Clientul Supabase** — înlocuiește conținutul `src/minibar/supabase.ts` cu un singur rând, ca modulul să
-      folosească clientul site-ului:
-      ```ts
-      export { supabase } from '@/integrations/supabase/client';
+- [ ] Subdomeniul (ex. `minibar.epicboutique.ro`), cu **SSL activ** (plata merge doar pe HTTPS).
+- [ ] Un cont FTP/SFTP **doar pe folderul subdomeniului**, nu contul principal de cPanel.
+
+### ✅ 2. Supabase (proiectul minibarului)
+
+- [ ] Proiect nou pe [supabase.com](https://supabase.com), regiunea **Frankfurt (eu-central-1)**. Parola bazei de
+      date se păstrează în managerul de parole.
+- [ ] Legătura cu proiectul, din folderul repo-ului:
+      ```bash
+      npx supabase login
+      npx supabase link --project-ref <ref>   # ref = din adresa proiectului, https://<ref>.supabase.co
       ```
-- [ ] **3. Pachetul** — `npm i qrcode.react` (`@supabase/supabase-js`, `lucide-react` și `react` există deja într-un
-      proiect Lovable).
-- [ ] **4. Baza de date** — copiază `supabase/migrations/*.sql` în proiect și rulează `npx supabase db push`
-      (sau lipește-le, în ordine, în SQL Editor). A doua migrare programează expirarea automată a comenzilor
-      neplătite (pg_cron).
-- [ ] **5. Funcțiile de server** — copiază `supabase/functions/minibar-*` și `supabase/functions/_minibar`,
-      adaugă `integrare/supabase-config.toml` la `supabase/config.toml`, apoi `npx supabase functions deploy`.
-- [ ] **6. Contul de admin** — în Supabase: *Authentication → Users → Add user* (email + parolă), apoi în SQL Editor:
+- [ ] Baza de date: `npx supabase db push` (tabelele, regulile, expirarea automată a comenzilor neplătite).
+- [ ] Funcțiile de server: `npx supabase functions deploy`.
+- [ ] Secretele, **nu în cod** (cheile NETOPIA vin la pasul 4; până atunci se pot pune mai târziu):
+      ```bash
+      npx supabase secrets set MINIBAR_NETOPIA_ENV=sandbox MINIBAR_NETOPIA_API_KEY=<cheia> MINIBAR_NETOPIA_POS_SIGNATURE=<semnătura> MINIBAR_ALLOWED_ORIGINS=https://minibar.epicboutique.ro
+      ```
+- [ ] *Authentication → Sign In / Providers*: **oprește înscrierea de conturi noi** (doar adminul are cont).
+      *Authentication → URL Configuration*: Site URL = `https://minibar.epicboutique.ro`.
+- [ ] Contul de admin: *Authentication → Users → Add user* (email + parolă de minim 12 caractere), apoi în SQL Editor:
       ```sql
       insert into public.minibar_admins (user_id) select id from auth.users where email = '<email>';
       ```
-      Doar conturile din `minibar_admins` văd comenzile.
-- [ ] **7. Produsele** — rulează o dată `supabase/minibar-produse-exemplu.sql` (meniul), apoi pune stocul real din `/minibar/admin`.
-- [ ] **8. Verificare** — deschide în site `/minibar`, `/minibar/admin` și `/minibar/qr`.
+- [ ] Produsele: în SQL Editor, conținutul `supabase/minibar-produse-exemplu.sql`, o dată; stocul real se pune din `/admin`.
 
-### ✅ Pornirea NETOPIA (când există contul)
+Planul gratuit Supabase nu costă nimic, dar pune proiectul pe pauză după 7 zile fără nicio cerere și nu face backup
+automat. Pentru plăți reale: planul Pro (fără pauză, backup zilnic) sau, pe gratuit, o cerere zilnică automată și
+backup făcut de noi.
 
-- [ ] **1. Cheile** — din panoul NETOPIA: cheia API (*Profil → Securitate*) și semnătura punctului de vânzare
-      (*Puncte de vânzare*).
-- [ ] **2. Secretele** — în Supabase, **nu în cod**:
-      ```bash
-      npx supabase secrets set MINIBAR_NETOPIA_ENV=sandbox MINIBAR_NETOPIA_API_KEY=<cheia> MINIBAR_NETOPIA_POS_SIGNATURE=<semnătura> MINIBAR_ALLOWED_ORIGINS=https://epicboutique.ro
-      ```
-      `MINIBAR_ALLOWED_ORIGINS` = adresele site-ului de pe care se deschide minibarul, separate prin virgulă (pentru
-      test, și adresa de preview Lovable).
-- [ ] **3. Test în sandbox** — plăți cu cardurile de test NETOPIA: aprobată, refuzată, cu 3D Secure.
-- [ ] **4. Live** — `MINIBAR_NETOPIA_ENV=live` cu cheia API live și `VITE_MINIBAR_NETOPIA_SANDBOX=false` în
-      variabilele de build ale site-ului (scoate avertismentul „mediu de test”).
+### ✅ 3. Pagina pe subdomeniu
 
-Nimic altceva de configurat: adresa de notificare (`…/functions/v1/minibar-notificare-netopia`) se trimite la
-NETOPIA odată cu fiecare plată. `MINIBAR_NETOPIA_PUBLIC_KEY` se pune doar dacă NETOPIA dă altă cheie publică pentru
-notificări decât cea din `supabase/functions/_minibar/config.ts`.
+- [ ] Copiază `.env.production.example` în `.env.production.local` și completează adresa și cheia *publishable* din
+      Supabase (*Project Settings → API*). `VITE_MINIBAR_NETOPIA_SANDBOX=true` până la validarea NETOPIA.
+- [ ] `npm install`, apoi `npm run build` → folderul `dist/`.
+- [ ] Urcă **conținutul** lui `dist/` (inclusiv `.htaccess`) în folderul subdomeniului, prin FTP (ex. FileZilla).
+- [ ] Verifică `https://minibar.epicboutique.ro`, `/admin` și `/qr`.
+
+La fiecare schimbare de cod: `npm run build` și urci din nou conținutul lui `dist/`.
+
+### ✅ 4. NETOPIA
+
+- [ ] Punctul de vânzare cu adresa `https://minibar.epicboutique.ro`.
+- [ ] Cheile: cheia API (*Profil → Securitate*) și semnătura punctului de vânzare → secretele de la pasul 2.
+- [ ] Test în sandbox: plată aprobată, refuzată, cu 3D Secure.
+- [ ] Cererea de validare la NETOPIA (verifică pagina live: datele firmei, logo-urile, paginile legale, SSL).
+- [ ] După validare: `MINIBAR_NETOPIA_ENV=live` cu cheia live, `VITE_MINIBAR_NETOPIA_SANDBOX=false` în
+      `.env.production.local`, apoi build și urcare din nou.
+
+Adresa de notificare (`https://<ref>.supabase.co/functions/v1/minibar-notificare-netopia`) se trimite la NETOPIA
+odată cu fiecare plată; nu se configurează nicăieri. `MINIBAR_NETOPIA_PUBLIC_KEY` se pune doar dacă NETOPIA dă altă
+cheie publică pentru notificări decât cea din `supabase/functions/_minibar/config.ts`.
 
 ### ✅ Înainte de lansare
 
@@ -227,25 +98,22 @@ notificări decât cea din `supabase/functions/_minibar/config.ts`.
 - [ ] Documentul fiscal (bon sau factură electronică) stabilit cu contabilul — **nu e implementat**.
 - [ ] Siglele oficiale (NETOPIA, Visa, Mastercard, pictograma ANPC) în locul plăcuțelor text din
       `src/minibar/components/LegalFooter.tsx`.
-- [ ] Antete de securitate pe găzduirea site-ului: `Content-Security-Policy` (cu `frame-ancestors 'none'`),
-      `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
-- [ ] Supabase Auth: înscrierea publică oprită, dacă site-ul nu are nevoie de ea.
-- [ ] Afișul QR printat din `/minibar/qr` și lipit pe minibar.
+- [ ] Pe site-ul principal: un link spre minibar (`https://minibar.epicboutique.ro/?lang=ro`, cu limba aleasă acolo).
+- [ ] Afișul QR printat din `/qr` și lipit pe minibar.
 
 ### ✅ TVA (când firma devine plătitoare de TVA)
 
-- [ ] Verifică cota de TVA a fiecărui produs în `/minibar/admin` → *Stoc & produse* (propus: 11% apa, 21% restul; de confirmat cu contabilul).
-- [ ] Din prima zi ca plătitor de TVA: `/minibar/admin` → *Raport* → *TVA* → bifează **Firmă plătitoare de TVA** → *Salvează*.
+- [ ] Verifică cota de TVA a fiecărui produs în `/admin` → *Stoc & produse* (propus: 11% apa, 21% restul; de confirmat cu contabilul).
+- [ ] Din prima zi ca plătitor de TVA: `/admin` → *Raport* → *TVA* → bifează **Firmă plătitoare de TVA** → *Salvează*.
       Comenzile noi primesc TVA după cota fiecărui produs; prețurile rămân aceleași (cu TVA inclus); comenzile vechi nu se schimbă.
-      Raportul arată TVA-ul colectat, iar exportul CSV are coloană de TVA.
 
 ### ❓ De întrebat NETOPIA
 
+- [ ] Dacă punctul de vânzare poate fi pe subdomeniu și ce dovadă vor pentru domeniu.
 - [ ] Ce câmpuri de facturare sunt obligatorii (oaspetele dă doar emailul; restul se completează cu datele hotelului
       în `supabase/functions/_minibar/config.ts`; codul poștal de acolo e provizoriu).
 - [ ] Dacă alcoolul e acceptat la o vânzare fără personal.
 - [ ] Dacă cheia publică pentru notificări e aceeași în sandbox și live.
-- [ ] Dacă trimit notificare când oaspetele renunță la plată (altfel comanda expiră după 10 minute).
 
 ### Cum merge o plată
 
@@ -254,7 +122,7 @@ notificări decât cea din `supabase/functions/_minibar/config.ts`.
 2. Oaspetele introduce cardul **pe pagina NETOPIA** (cu 3D Secure).
 3. NETOPIA trimite rezultatul la `minibar-notificare-netopia`, semnat (JWT, RS512). Funcția verifică semnătura,
    punctul de vânzare, hash-ul conținutului și suma exactă în lei, apoi marchează comanda `platita` sau `esuata`.
-4. Oaspetele revine pe `/minibar/plata`, care întreabă `minibar-stare-comanda` până vede rezultatul.
+4. Oaspetele revine pe `/plata`, care întreabă `minibar-stare-comanda` până vede rezultatul.
 
 Comenzile neplătite în 10 minute expiră și își eliberează stocul. Limite: max. 10 bucăți dintr-un produs și max. 10
 plăți în curs în același timp.
@@ -263,15 +131,104 @@ plăți în curs în același timp.
 
 ```bash
 npm install
-npm test            # 34 de teste: funcțiile SQL (PGlite) și funcțiile de server cu un NETOPIA simulat
+npm test            # funcțiile SQL (PGlite) și funcțiile de server cu un NETOPIA simulat
 npm run check       # verificarea de tipuri
 npm run simulator   # terminalul 1: Supabase + NETOPIA simulate, http://localhost:54321
-npm run dev         # terminalul 2: http://localhost:5186/minibar
+npm run dev         # terminalul 2: http://localhost:5186
 ```
 
-Adminul în simulator: `http://localhost:5186/minibar/admin`, `admin@minibar.test` / `simulare-admin`.
+Adminul în simulator: `http://localhost:5186/admin`, `admin@minibar.test` / `simulare-admin`.
 Comenzi, stoc și notificări: `http://localhost:54321/simulare/stare`.
 
 **Cu NETOPIA sandbox real:** `npx supabase start` (Supabase local pe porturile 552xx, cu meniul), cheile în
-`supabase/functions/.env` (exclus din git), `npm run dev:supabase` → `http://localhost:5187/minibar`. NETOPIA trebuie să
+`supabase/functions/.env` (exclus din git), `npm run dev:supabase` → `http://localhost:5187`. NETOPIA trebuie să
 ajungă la adresa de notificare, deci doar ea se expune printr-un tunel (ex. Tailscale Funnel), cu `MINIBAR_NOTIFY_URL`.
+
+---
+
+## English
+
+A self-service minibar for **Epic Boutique Sibiu**. The guest scans the QR code, picks products, pays by card on the
+**NETOPIA Payments** page and takes the products from the minibar. The hotel gets an admin page (orders, stock,
+products, sales report, CSV export).
+
+The minibar is a **separate app on its own subdomain** (e.g. `https://minibar.epicboutique.ro`). It touches neither
+the main site nor its database:
+
+- **the page** = static files (HTML, JS, CSS), uploaded by FTP to the subdomain folder on cPanel; no PHP;
+- **database and server functions** = a separate **Supabase** project, used only by the minibar.
+
+### What's inside
+
+| Path | What it is |
+| --- | --- |
+| `app/` | the subdomain app: maps pages to addresses; `app/public/.htaccess` = cPanel settings |
+| `src/minibar/` | pages, styles, translations, Supabase access |
+| `supabase/migrations/` | tables, access rules (RLS), stock and payment functions |
+| `supabase/functions/` | server functions: start payment, NETOPIA notification, order status |
+| `supabase/minibar-produse-exemplu.sql` | the 17 products and prices from the menu |
+| `dev/` | Supabase + NETOPIA simulator and tests |
+
+Pages: `/` (guest), `/plata` (return from NETOPIA), `/admin`, `/qr` (printable poster) and the legal pages NETOPIA
+requires: `/termeni`, `/confidentialitate`, `/ridicare`, `/anulare-retur`, `/contact`.
+
+**Languages.** Guest pages are in RO / EN / DE with the ro·en·de switcher used on epicboutique.ro. The language comes
+from the address (`?lang=en`, for the link on the main site), then the previous choice, then the phone's language.
+Admin is in Romanian. NETOPIA's page opens in Romanian or English.
+
+### ✅ 1. From the cPanel administrator
+
+- [ ] The subdomain (e.g. `minibar.epicboutique.ro`) with **SSL on** (payments require HTTPS).
+- [ ] An FTP/SFTP account **limited to the subdomain folder**, not the main cPanel account.
+
+### ✅ 2. Supabase (the minibar's project)
+
+- [ ] New project on [supabase.com](https://supabase.com), region **Frankfurt (eu-central-1)**.
+- [ ] `npx supabase login`, `npx supabase link --project-ref <ref>`.
+- [ ] `npx supabase db push`, then `npx supabase functions deploy`.
+- [ ] Secrets (never in code):
+      ```bash
+      npx supabase secrets set MINIBAR_NETOPIA_ENV=sandbox MINIBAR_NETOPIA_API_KEY=<key> MINIBAR_NETOPIA_POS_SIGNATURE=<signature> MINIBAR_ALLOWED_ORIGINS=https://minibar.epicboutique.ro
+      ```
+- [ ] Authentication: turn off new sign-ups; Site URL = `https://minibar.epicboutique.ro`.
+- [ ] Admin account: *Authentication → Users → Add user*, then
+      `insert into public.minibar_admins (user_id) select id from auth.users where email = '<email>';`
+- [ ] Products: run `supabase/minibar-produse-exemplu.sql` once in the SQL Editor.
+
+The free plan costs nothing but pauses the project after 7 days without requests and has no automatic backups. For
+real payments: Pro, or on free a daily automatic request plus our own backups.
+
+### ✅ 3. The page on the subdomain
+
+- [ ] Copy `.env.production.example` to `.env.production.local` and fill in the Supabase URL and publishable key.
+- [ ] `npm install`, then `npm run build` → `dist/`.
+- [ ] Upload the **contents** of `dist/` (including `.htaccess`) to the subdomain folder by FTP.
+- [ ] Check `https://minibar.epicboutique.ro`, `/admin` and `/qr`.
+
+### ✅ 4. NETOPIA
+
+- [ ] Point of sale with the address `https://minibar.epicboutique.ro`; API key and POS signature → step 2 secrets.
+- [ ] Sandbox test: approved, declined, 3D Secure.
+- [ ] Validation request to NETOPIA.
+- [ ] After validation: `MINIBAR_NETOPIA_ENV=live` with the live key, `VITE_MINIBAR_NETOPIA_SANDBOX=false`, rebuild and
+      upload.
+
+### ✅ Before launch
+
+- [ ] Real company data in `src/minibar/company.ts` (fields marked `mock`).
+- [ ] Legal texts reviewed by a lawyer; then remove the "Text model" notice.
+- [ ] Fiscal receipt agreed with the accountant — **not implemented**.
+- [ ] Official NETOPIA, Visa, Mastercard and ANPC logos.
+- [ ] A link to the minibar on the main site; the QR poster from `/qr` on the minibar.
+
+### Local test (no accounts needed)
+
+```bash
+npm install
+npm test
+npm run check
+npm run simulator   # terminal 1: http://localhost:54321
+npm run dev         # terminal 2: http://localhost:5186
+```
+
+Simulator admin: `http://localhost:5186/admin`, `admin@minibar.test` / `simulare-admin`.

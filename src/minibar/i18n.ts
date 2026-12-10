@@ -1,6 +1,12 @@
 // Limbile paginilor pentru oaspeți: română, engleză, germană, ca pe epicboutique.ro.
-// Limba aleasă se ține în localStorage sub aceeași cheie ca pe site („epic-lang”), deci alegerea de pe site
-// rămâne și în minibar, și invers. Pagina de administrare rămâne în română.
+// Pagina de administrare rămâne în română.
+//
+// Ce limbă se arată, în ordine:
+// 1. cea din adresă, ?lang=en (așa poate trimite site-ul principal limba aleasă acolo, pentru că subdomeniul
+//    nu vede ce a ales oaspetele pe epicboutique.ro); se ține minte;
+// 2. cea aleasă înainte pe minibar (localStorage, cheia „epic-lang”, aceeași ca pe site);
+// 3. limba telefonului, dacă e engleză sau germană (oaspetele străin care scanează QR-ul);
+// 4. româna.
 import { useCallback, useEffect, useState } from 'react';
 import type { Category, Product } from './types';
 
@@ -10,13 +16,20 @@ export const LANGS: Lang[] = ['ro', 'en', 'de'];
 const STORAGE_KEY = 'epic-lang';
 const CHANGE_EVENT = 'epic-lang-change';
 
+const asLang = (value: string | null | undefined): Lang | null =>
+  value === 'ro' || value === 'en' || value === 'de' ? value : null;
+
 function readLang(): Lang {
+  const fromUrl = asLang(new URLSearchParams(window.location.search).get('lang'));
+  let stored: Lang | null = null;
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === 'en' || value === 'de' ? value : 'ro';
+    if (fromUrl) localStorage.setItem(STORAGE_KEY, fromUrl);
+    stored = asLang(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return 'ro';
+    // fără localStorage (mod privat): doar adresa și limba telefonului
   }
+  const fromPhone = asLang(navigator.language?.slice(0, 2).toLowerCase());
+  return fromUrl ?? stored ?? (fromPhone === 'ro' ? null : fromPhone) ?? 'ro';
 }
 
 const ro = {

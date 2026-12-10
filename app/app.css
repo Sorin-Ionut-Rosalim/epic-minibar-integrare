@@ -1,0 +1,2 @@
+/* Pagina de pe subdomeniu: fără margini, cu fundalul minibarului și sub zona de derulare a browserului. */
+html, body { margin: 0; background: oklch(14% 0.008 60); }

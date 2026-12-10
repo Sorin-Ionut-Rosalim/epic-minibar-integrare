@@ -1,10 +1,11 @@
-// Setările modulului minibar. Singurul fișier care se schimbă dacă minibarul stă la altă adresă în site.
+// Setările minibarului.
 
-// Adresa minibarului în site. Toate paginile stau sub ea (vezi PATHS și routes/ în README).
-export const MINIBAR_BASE = '/minibar';
+// Minibarul stă pe subdomeniul lui (ex. https://minibar.epicboutique.ro), deci paginile pornesc de la rădăcină.
+// Dacă ar sta vreodată sub o cale (ex. /minibar), aici se pune calea, fără „/” la final.
+export const MINIBAR_BASE = '';
 
 export const PATHS = {
-  home: MINIBAR_BASE,
+  home: MINIBAR_BASE || '/',
   plata: `${MINIBAR_BASE}/plata`, // aici revine clientul de la NETOPIA
   termeni: `${MINIBAR_BASE}/termeni`,
   confidentialitate: `${MINIBAR_BASE}/confidentialitate`,

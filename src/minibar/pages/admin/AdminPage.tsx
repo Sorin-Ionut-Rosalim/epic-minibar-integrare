@@ -7,7 +7,7 @@ import OrdersTab from './OrdersTab';
 import ProductsTab from './ProductsTab';
 import ReportTab from './ReportTab';
 
-// /minibar/admin — comenzi, stoc și produse, raport. Intră un cont Supabase (email și parolă) care e trecut
+// /admin — comenzi, stoc și produse, raport. Intră un cont Supabase (email și parolă) care e trecut
 // și în tabela minibar_admins; altfel regulile din baza de date nu-i arată nimic.
 
 type Tab = 'comenzi' | 'produse' | 'raport';

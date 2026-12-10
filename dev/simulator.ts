@@ -1,7 +1,7 @@
 // Simulator local: Supabase + NETOPIA, fără conturi, fără Docker, fără bani.
 //
 //   npm run simulator     (terminalul 1: http://localhost:54321)
-//   npm run dev           (terminalul 2: http://localhost:5186/minibar)
+//   npm run dev           (terminalul 2: http://localhost:5186/)
 //
 // Real: migrările SQL (în PGlite, cu regulile RLS rulate pe rolurile anon/authenticated) și funcțiile de server
 // minibar-creare-plata / minibar-notificare-netopia / minibar-stare-comanda, cu verificarea semnăturii.
@@ -314,6 +314,6 @@ createServer((req, res) => {
   });
 }).listen(PORT, () => {
   console.log(`Simulator Supabase + NETOPIA pe ${BASE}`);
-  console.log(`Aplicația: npm run dev → ${APP_ORIGIN}/minibar  (admin: ${APP_ORIGIN}/minibar/admin, ${ADMIN.email} / ${ADMIN.password})`);
+  console.log(`Aplicația: npm run dev → ${APP_ORIGIN}/  (admin: ${APP_ORIGIN}/admin, ${ADMIN.email} / ${ADMIN.password})`);
   console.log(`Comenzi și stoc: ${BASE}/simulare/stare`);
 });

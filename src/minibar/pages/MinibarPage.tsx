@@ -10,7 +10,7 @@ import { ALCOHOL_CATEGORIES, type Cart, type OrderLine, type Product } from '../
 import Checkout, { type CheckoutForm } from './Checkout';
 import ProductList from './ProductList';
 
-// /minibar — pagina oaspetelui: produse → plată (pe pagina NETOPIA) → /minibar/plata (PaymentReturnPage).
+// / — pagina oaspetelui: produse → plată (pe pagina NETOPIA) → /plata (PaymentReturnPage).
 
 const FORM_ID = 'mb-checkout-form';
 

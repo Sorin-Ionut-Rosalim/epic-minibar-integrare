@@ -1,6 +1,5 @@
-/* Stilurile modulului minibar. Toate clasele au prefixul mb- și culorile stau pe .mb-root, ca să nu se
-   amestece cu stilurile site-ului (Tailwind, shadcn). Culorile și fonturile sunt cele de pe epicboutique.ro;
-   fonturile Fraunces și Inter le încarcă deja site-ul. */
+/* Stilurile minibarului. Toate clasele au prefixul mb- și culorile stau pe .mb-root. Culorile și fonturile
+   sunt cele de pe epicboutique.ro; fonturile Fraunces și Inter sunt incluse în aplicație (app/main.tsx). */
 
 .mb-root {
   --mb-bg: oklch(14% 0.008 60);

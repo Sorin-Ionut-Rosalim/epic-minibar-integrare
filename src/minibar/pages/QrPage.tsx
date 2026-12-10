@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useState } from 'react';
 import { LOGO_URL, MINIBAR_BASE } from '../config';
 
-// /minibar/qr — afișul de printat și lipit pe minibar. Codul QR duce la pagina minibarului.
+// /qr — afișul de printat și lipit pe minibar. Codul QR duce la pagina minibarului.
 export default function QrPage() {
   const [url, setUrl] = useState('');
 

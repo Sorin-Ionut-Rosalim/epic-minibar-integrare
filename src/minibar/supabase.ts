@@ -1,11 +1,5 @@
-// Clientul Supabase folosit de minibar.
-//
-// INTEGRARE: în site (Lovable), înlocuiește tot fișierul cu rândul de mai jos, ca minibarul să folosească
-// clientul și sesiunea site-ului (altfel apar două clienți Supabase în aceeași pagină):
-//
-//   export { supabase } from '@/integrations/supabase/client';
-//
-// Până atunci (și în testul local) clientul se creează din aceleași variabile pe care le folosește Lovable.
+// Clientul Supabase al minibarului (proiectul Supabase separat, doar al minibarului).
+// Adresa și cheia publică vin din .env.production.local la build (local: .env.development, simulatorul).
 import { createClient } from '@supabase/supabase-js';
 
 export const supabase = createClient(

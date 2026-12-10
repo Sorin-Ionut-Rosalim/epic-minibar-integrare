@@ -9,7 +9,7 @@ import { useI18n } from '../i18n';
 import type { Order } from '../types';
 import Confirmation from './Confirmation';
 
-// /minibar/plata?comanda=…&cheie=… — aici trimite NETOPIA clientul după plată.
+// /plata?comanda=…&cheie=… — aici trimite NETOPIA clientul după plată.
 // Plata e confirmată de notificarea semnată primită de server, de obicei în câteva secunde;
 // pagina întreabă serverul până o vede.
 

@@ -1,0 +1,32 @@
+# Setările pentru folderul subdomeniului pe cPanel (Apache). Se urcă împreună cu restul fișierelor din dist/.
+
+# Doar HTTPS: plata și datele clientului nu circulă niciodată necriptat.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Toate paginile (/plata, /termeni, /admin...) sunt aceeași aplicație: orice adresă care nu e un fișier
+# primește index.html, iar aplicația alege pagina.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.html [L]
+
+<IfModule mod_headers.c>
+  # Pagina vorbește doar cu ea însăși și cu Supabase; nu poate fi pusă într-un iframe pe alt site.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+  # index.html se ia mereu proaspăt (după o actualizare, oaspeții văd imediat versiunea nouă);
+  # fișierele din assets/ au numele schimbat la fiecare build, deci se pot ține în cache un an.
+  <FilesMatch "index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+</IfModule>
+
+Options -Indexes
