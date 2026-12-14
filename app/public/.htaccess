@@ -1,7 +1,12 @@
-# Setările pentru folderul subdomeniului pe cPanel (Apache). Se urcă împreună cu restul fișierelor din dist/.
+# Setările pentru folderul subdomeniului pe cPanel (Apache). Se urcă împreună cu restul fișierelor din dist/
+# și înlocuiesc .htaccess-ul pus de cPanel (acela avea doar setări de jurnal PHP; pagina nu folosește PHP).
+
+RewriteEngine On
+
+# .well-known/ rămâne neatins: acolo verifică cPanel (AutoSSL) domeniul când reînnoiește certificatul SSL.
+RewriteRule ^\.well-known/ - [L]
 
 # Doar HTTPS: plata și datele clientului nu circulă niciodată necriptat.
-RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
