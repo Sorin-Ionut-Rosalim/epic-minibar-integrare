@@ -143,7 +143,10 @@ npm run dev         # terminalul 2: http://localhost:5186
 Adminul în simulator: `http://localhost:5186/admin`, `admin@minibar.test` / `simulare-admin`.
 Comenzi, stoc și notificări: `http://localhost:54321/simulare/stare`.
 
-**Cu NETOPIA sandbox real:** `npx supabase start` (Supabase local pe porturile 552xx, cu meniul), cheile în
+**Cu Supabase-ul real (înainte de DNS):** `npm run dev:productie` → `http://localhost:5187`, cu variabilele din
+`.env.production.local`; `http://localhost:5187` trebuie să fie în `MINIBAR_ALLOWED_ORIGINS` (de scos la lansare).
+
+**Cu NETOPIA sandbox real, pe Supabase local:** `npx supabase start` (Supabase local pe porturile 552xx, cu meniul), cheile în
 `supabase/functions/.env` (exclus din git), `npm run dev:supabase` → `http://localhost:5187`. NETOPIA trebuie să
 ajungă la adresa de notificare, deci doar ea se expune printr-un tunel (ex. Tailscale Funnel), cu `MINIBAR_NOTIFY_URL`.
 
