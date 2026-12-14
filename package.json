@@ -10,7 +10,8 @@
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
     "build": "npm run check && vite build",
     "preview": "vite preview --port 5188",
-    "dev:supabase": "vite --port 5187 --mode supabase"
+    "dev:supabase": "vite --port 5187 --mode supabase",
+    "urca": "node scripts/urca-ftp.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.0",

@@ -20,6 +20,7 @@ principal și nici baza lui de date:
 
 | Cale | Ce este |
 | --- | --- |
+| `scripts/urca-ftp.mjs` | urcă `dist/` prin FTP criptat (FTPS) sau SFTP: `npm run urca` |
 | `app/` | aplicația de pe subdomeniu: pune paginile pe adrese; `app/public/.htaccess` = setările pentru cPanel |
 | `src/minibar/` | paginile, stilurile, traducerile, accesul la Supabase |
 | `supabase/migrations/` | tabelele, regulile de acces (RLS), funcțiile de stoc și plată |
@@ -72,10 +73,12 @@ backup făcut de noi.
 - [ ] Copiază `.env.production.example` în `.env.production.local` și completează adresa și cheia *publishable* din
       Supabase (*Project Settings → API*). `VITE_MINIBAR_NETOPIA_SANDBOX=true` până la validarea NETOPIA.
 - [ ] `npm install`, apoi `npm run build` → folderul `dist/`.
-- [ ] Urcă **conținutul** lui `dist/` (inclusiv `.htaccess`) în folderul subdomeniului, prin FTP (ex. FileZilla).
+- [ ] Datele FTP în `.env.ftp.local` (model: `.env.ftp.example`; fișierul nu intră în git), apoi
+      `npm run urca -- --test`: se conectează criptat și arată ce e în folder, fără să schimbe nimic.
+- [ ] `npm run urca`: urcă conținutul lui `dist/` (inclusiv `.htaccess`) în folderul subdomeniului.
 - [ ] Verifică `https://minibar.epicboutique.ro`, `/admin` și `/qr`.
 
-La fiecare schimbare de cod: `npm run build` și urci din nou conținutul lui `dist/`.
+La fiecare schimbare de cod: `npm run build`, apoi `npm run urca`.
 
 ### ✅ 4. NETOPIA
 
@@ -202,7 +205,8 @@ real payments: Pro, or on free a daily automatic request plus our own backups.
 
 - [ ] Copy `.env.production.example` to `.env.production.local` and fill in the Supabase URL and publishable key.
 - [ ] `npm install`, then `npm run build` → `dist/`.
-- [ ] Upload the **contents** of `dist/` (including `.htaccess`) to the subdomain folder by FTP.
+- [ ] FTP details in `.env.ftp.local` (template: `.env.ftp.example`, not in git); `npm run urca -- --test` connects
+      (encrypted) and lists the folder; `npm run urca` uploads `dist/`.
 - [ ] Check `https://minibar.epicboutique.ro`, `/admin` and `/qr`.
 
 ### ✅ 4. NETOPIA
